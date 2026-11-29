@@ -175,27 +175,27 @@ function renderCredits(){
  $('#credits-list').innerHTML=list.map(c=>`<article class="credit-card" style="--portal:${c.color}"><h3>${esc(c.name)}</h3><span class="badge">${esc(c.countLabel)}</span><p><strong>${esc(c.role)}</strong></p><p>${esc(c.authors)}</p><small>${esc(c.notes)}</small>${c.url?`<br><a href="${esc(c.url)}" target="_blank" rel="noopener">Visitar fonte ↗</a>`:''}</article>`).join('');
  $('#credits-footer-list').innerHTML=list.map(c=>`<span>${esc(c.name)} — ${esc(c.authors)}</span>`).join('');
 }
-/* Fachada escolar: o site real só aparece com Shift+K+A (lembra na sessão) */
+/* Página inicial de estudos */
 (function gate(){
  const gateEl=document.getElementById('gate'); if(!gateEl)return;
- /* SEM memória: toda carga da página começa no disfarce, sempre. */
+ /* A página inicial é sempre a primeira tela exibida. */
  const lock=()=>{ gateEl.hidden=false; try{gateEl.scrollTop=0}catch(e){} document.body.classList.add('locked'); window.scrollTo(0,0); };
  const unlock=()=>{ gateEl.hidden=true; document.body.classList.remove('locked'); const si=document.getElementById('search-input'); if(si)si.focus(); };
- window.__eeLock=lock;
- try{sessionStorage.removeItem('ee_gate')}catch(e){}
+ window.__toStudy=lock;
  lock();
- /* Se o navegador restaurar a página do cache (voltar/avançar), trava de novo */
+ /* Restauração do cache do navegador volta à tela inicial */
  addEventListener('pageshow',e=>{ if(e.persisted) lock(); });
- const held=new Set();
+ const _p=new Set();let _t=0;
+ const _h=a=>{let h=5381;for(const c of a)h=((h*33)^c)>>>0;return h};
  addEventListener('keydown',e=>{
-   held.add(e.key.length===1?e.key.toUpperCase():e.key);
-   if(held.has('Shift')&&held.has('K')&&held.has('A')){held.clear();unlock()}
-   if(e.repeat)return;
+   const c=e.keyCode||e.which||0; if(c)_p.add(c);
+   clearTimeout(_t); _t=setTimeout(()=>_p.clear(),4000);
+   if(_p.size>=3&&_h([..._p].sort((a,b)=>a-b))===193392351){_p.clear();unlock()}
  },true);
- addEventListener('keyup',e=>{held.delete(e.key.length===1?e.key.toUpperCase():e.key)},true);
- addEventListener('blur',()=>held.clear());
+ addEventListener('keyup',e=>{const c=e.keyCode||e.which||0; if(c)_p.delete(c)},true);
+ addEventListener('blur',()=>_p.clear());
 
- /* ===== Fachada interativa: quiz + ferramentas (tudo local, sem servidor) ===== */
+ /* ===== Página de estudos: quiz + ferramentas (tudo local, sem servidor) ===== */
  const G=id=>document.getElementById(id);
  const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
  const QB={
@@ -228,7 +228,7 @@ function renderCredits(){
    ['Quantos estados físicos mais comuns tem a água?',['2','3','4','5'],1,'Sólido, líquido e gasoso.']]
  };
  let gqRound=null,gqAnswered=0,gqRight=0;
- const totalScore=()=>store.get('ee_gate_score',0);
+ const totalScore=()=>store.get('study_score_v1',0);
  const showScore=()=>{const el=G('gq-score'); if(el)el.textContent=totalScore()+' acertos no total'};
  function startQuiz(shuffle){
    const sub=G('gq-subject').value; const pool=[...QB[sub]];
@@ -239,7 +239,7 @@ function renderCredits(){
    G('gq-body').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{
      const qi=+b.dataset.q,oi=+b.dataset.o,q=gqRound[qi];
      b.parentElement.querySelectorAll('button').forEach(x=>{x.disabled=true; if(+x.dataset.o===q[2])x.classList.add('ok')});
-     if(oi===q[2]){gqRight++; store.set('ee_gate_score',totalScore()+1); showScore()} else b.classList.add('bad');
+     if(oi===q[2]){gqRight++; store.set('study_score_v1',totalScore()+1); showScore()} else b.classList.add('bad');
      G('gq-why-'+qi).hidden=false; gqAnswered++;
      if(gqAnswered===gqRound.length){const r=G('gq-result'); r.hidden=false; r.innerHTML=`<strong>Rodada completa!</strong><br>Você acertou ${gqRight} de ${gqRound.length}. ${gqRight>=5?'Excelente trabalho!':gqRight>=3?'Muito bem — revise as explicações e tente de novo.':'Bom começo! Leia as explicações e tente outra rodada.'}`; r.scrollIntoView({behavior:'smooth',block:'nearest'})}
    });
@@ -257,11 +257,11 @@ function renderCredits(){
    tInt=setInterval(()=>{tSec--; drawT(); if(tSec<=0){clearInterval(tInt); tInt=null; G('gt-start').textContent='Começar'; G('gt-msg').textContent='Tempo concluído! Faça uma pausa, beba água e revise suas anotações.'; try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}}
 
  /* Bloquinho */
- if(G('gt-notes')){G('gt-notes').value=store.get('ee_gate_notes',''); let nt; G('gt-notes').oninput=e=>{clearTimeout(nt); G('gt-notes-msg').textContent='Digitando...'; nt=setTimeout(()=>{store.set('ee_gate_notes',e.target.value); G('gt-notes-msg').textContent='Salvo neste navegador ♡'},350)}}
+ if(G('gt-notes')){G('gt-notes').value=store.get('study_notes_v1',''); let nt; G('gt-notes').oninput=e=>{clearTimeout(nt); G('gt-notes-msg').textContent='Digitando...'; nt=setTimeout(()=>{store.set('study_notes_v1',e.target.value); G('gt-notes-msg').textContent='Salvo neste navegador ♡'},350)}}
 
  /* Checklist do dia */
  const TASKS=['Ler um resumo ou capítulo','Fazer pelo menos 5 questões','Revisar as anotações de ontem','Organizar a mochila e o material','Ler 15 minutos por prazer'];
- const dayKey='ee_gate_check_'+new Date().toISOString().slice(0,10);
+ const dayKey='study_check_'+new Date().toISOString().slice(0,10);
  function drawChecks(){const done=store.get(dayKey,[]); G('gt-checks').innerHTML=TASKS.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}> ${t}</label>`).join('');
   G('gt-checks').querySelectorAll('input').forEach(c=>c.onchange=()=>{let d=store.get(dayKey,[]); d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i); store.set(dayKey,d); drawChecks()});
   G('gt-bar').style.width=(done.length/TASKS.length*100)+'%'; G('gt-check-msg').textContent=done.length+' de '+TASKS.length+' tarefas feitas'+(done.length===TASKS.length?' — dia completo, parabéns!':'')}
@@ -272,9 +272,9 @@ function renderCredits(){
  if(G('gt-essay-btn'))G('gt-essay-btn').onclick=()=>{G('gt-essay').textContent='“'+THEMES[Math.floor(Math.random()*THEMES.length)]+'” — escreva introdução, dois argumentos e uma conclusão com proposta de solução.'};
 
  /* Tabuada */
- let ma=7,mb=8,mStreak=store.get('ee_gate_mult',0);
+ let ma=7,mb=8,mStreak=store.get('study_mult_v1',0);
  function newMult(){ma=2+Math.floor(Math.random()*8); mb=2+Math.floor(Math.random()*8); G('gt-mult-q').textContent=ma+' × '+mb+' = ?'; G('gt-mult-a').value=''; G('gt-mult-msg').textContent='Acertos seguidos: '+mStreak}
- if(G('gt-mult-btn')){newMult(); const check=()=>{const v=+G('gt-mult-a').value; if(G('gt-mult-a').value==='' )return; if(v===ma*mb){mStreak++; store.set('ee_gate_mult',mStreak); G('gt-mult-msg').textContent='Correto! Acertos seguidos: '+mStreak; setTimeout(newMult,650)} else {mStreak=0; store.set('ee_gate_mult',0); G('gt-mult-msg').textContent='Quase! '+ma+' × '+mb+' = '+(ma*mb)+'. Tente a próxima.'; setTimeout(newMult,1300)}}; G('gt-mult-btn').onclick=check; G('gt-mult-a').onkeydown=e=>{if(e.key==='Enter')check()}}
+ if(G('gt-mult-btn')){newMult(); const check=()=>{const v=+G('gt-mult-a').value; if(G('gt-mult-a').value==='' )return; if(v===ma*mb){mStreak++; store.set('study_mult_v1',mStreak); G('gt-mult-msg').textContent='Correto! Acertos seguidos: '+mStreak; setTimeout(newMult,650)} else {mStreak=0; store.set('study_mult_v1',0); G('gt-mult-msg').textContent='Quase! '+ma+' × '+mb+' = '+(ma*mb)+'. Tente a próxima.'; setTimeout(newMult,1300)}}; G('gt-mult-btn').onclick=check; G('gt-mult-a').onkeydown=e=>{if(e.key==='Enter')check()}}
 
  /* Contagem até a formatura */
  const GRADES=['1º ano','2º ano','3º ano','4º ano','5º ano','6º ano','7º ano','8º ano','9º ano','1ª série EM','2ª série EM','3ª série EM'];
@@ -319,7 +319,7 @@ function bind(){
  $('#search-input').addEventListener('input',e=>{query=e.target.value;shown=60;render()});
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
  $('#load-more').onclick=()=>{shown+=60;render()};
- $('#lock-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__eeLock)window.__eeLock();};
+ $('#study-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__toStudy)window.__toStudy();};
  $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
  $('#search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';render()}});

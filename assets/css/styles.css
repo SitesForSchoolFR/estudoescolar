@@ -254,7 +254,7 @@ body.focus-mode .game-card p.card-focus-hide{display:none}
 .footer-credits .legal{font-size:.72rem;color:var(--faint);line-height:1.65;margin:12px 0 0;max-width:900px}
 .footer-credits .legal a{color:var(--muted)}
 .embed-code{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.74rem;line-height:1.6;color:var(--muted);overflow-x:auto;text-align:left;white-space:pre}
-/* ===== Fachada escolar (disfarce inicial) ===== */
+/* ===== Página inicial de estudos ===== */
 #gate{position:fixed;inset:0;z-index:2000;overflow-y:auto;background:#FBFAF7;color:#1E2230;font-family:Georgia,'Times New Roman',serif}
 #gate[hidden]{display:none}
 body.locked{overflow:hidden}
@@ -335,7 +335,7 @@ html{scrollbar-width:thin;scrollbar-color:#3a2126 var(--bg2)}
 footer{border-top:0;background:linear-gradient(180deg,transparent,rgba(122,15,27,.06))}
 footer::before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(200,16,46,.5),transparent);margin:-26px -20px 22px}
 
-/* ===== Fachada interativa: quiz + ferramentas ===== */
+/* ===== Estudos: quiz + ferramentas ===== */
 .gate-panel{background:#fff;border:1px solid #E7E2D6;border-radius:14px;padding:20px}
 .gate-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
 .gate-tools-grid .gate-panel strong{display:block;font-size:1.05rem;margin-bottom:8px}
