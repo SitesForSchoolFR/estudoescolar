@@ -9,7 +9,7 @@ if(settings.accent==='#6366f1'&&settings.accent2==='#22d3ee'){settings.accent=DE
 let games=[],mirrors=null,collection='todos',query='',shown=60,currentGame=null,lbSort='xp';
 const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
- {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
+ {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'tnf',icon:'',label:'Talvez Não Funcionando'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
 const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser'};
 function saveSettings(){localStorage.setItem('ee_settings_v1',JSON.stringify(settings))}
 function toast(msg,type='info'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},3600)}
@@ -33,7 +33,8 @@ function applySettings(){
  chk('set-ripples',settings.ripples);chk('set-cursor-trail',settings.cursorTrail);chk('set-sound',settings.sound);chk('set-hud',settings.hud);chk('set-tilt',settings.tilt);set('set-density',settings.density);
 }
 function filtered(){
- let list=games.slice();
+ let list=games.filter(g=>collection==='tnf'?!!g.x:!g.x); // TNF: só na própria aba
+ if(collection==='tnf'){/* já filtrado acima */}
  if(collection==='favoritos'){const p=ProfileStore.get();list=list.filter(g=>p.favorites.includes(g.id))}
  else if(collection==='recentes'){const p=ProfileStore.get();const map=new Map(p.recents.map((r,i)=>[r.id,i]));list=list.filter(g=>map.has(g.id)).sort((a,b)=>map.get(a.id)-map.get(b.id))}
  else if(collection==='portais'){list=[]}
@@ -52,7 +53,7 @@ function coverHTML(g){
   const ph='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161C"/><stop offset="1" stop-color="#7A0F1B"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="96" fill="#EDEFF2">${(g.n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
   return `<img loading="lazy" alt="${esc(g.n)}" src="${ph}">`;
  }
- return `<img loading="lazy" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
+ return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
 }
 window.imgFallback=function(img){const f=JSON.parse(img.dataset.fallbacks||'[]');if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A0F1B"/><stop offset="1" stop-color="#C8102E"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="120" text-anchor="middle" font-family="Arial" font-size="42" fill="white">🎮</text></svg>`)}}
 function render(){
@@ -62,9 +63,9 @@ function render(){
  if(isPortals){renderPortals();return}
  const list=filtered(); $('#results-count').textContent=list.length+' jogos encontrados';
  const slice=list.slice(0,shown);
- $('#games-grid').innerHTML=slice.map(g=>`<article class="game-card" data-id="${g.id}" tabindex="0">
+ $('#games-grid').innerHTML=slice.map((g,i)=>`<article class="game-card" style="--i:${i%24}" data-id="${g.id}" tabindex="0">
    <div class="card-cover">${coverHTML(g)}<span class="source-badge">${esc(SOURCES[g.s[0]]||g.s[0])}</span><button class="fav-btn ${ProfileStore.isFavorite(g.id)?'active':''}" data-fav="${g.id}" title="Favoritar" aria-label="Favoritar ${esc(g.n)}">♥</button></div>
-   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${Math.round((g.p||0)/1000)}k jogadas</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
+   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${g.x?'⚠ pode não funcionar · ':''}${Math.round((g.p||0)/1000)}k jogadas</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
  $('#load-more-wrap').hidden=shown>=list.length;
  attachTilt();
 }
@@ -74,13 +75,65 @@ function renderPortals(){
 }
 function attachTilt(){if(!settings.tilt)return;$$('.game-card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${(e.clientX-r.left)/r.width*6-3}deg) rotateX(${3-(e.clientY-r.top)/r.height*6}deg)`};c.onmouseleave=()=>c.style.transform=''})}
 function renderHero(){
- const f=games.filter(g=>g.f===1).sort((a,b)=>b.p-a.p).slice(0,8);
+ const f=games.filter(g=>g.f===1&&!g.x).sort((a,b)=>b.p-a.p).slice(0,8);
  $('#hero-track').innerHTML=f.map(g=>`<div class="hero-slide" data-hero="${g.id}" tabindex="0" role="button" aria-label="${esc(g.n)}">${coverHTML(g)}<div><h3>${esc(g.n)}</h3><p>${esc(g.d||'')}</p><span class="hero-open">Abrir</span></div></div>`).join('');
 }
 function renderNav(){
  $('#collections-nav').innerHTML=COLLECTIONS.map(c=>`<button class="nav-item ${collection===c.id?'active':''}" data-col="${c.id}">${c.icon} ${c.label} <span>${countFor(c.id)}</span></button>`).join('')+`<div class="nav-sep">Fontes</div>`+Object.entries(SOURCES).map(([id,l])=>`<button class="nav-item ${collection===id?'active':''}" data-col="${id}">${l} <span>${games.filter(g=>g.s.includes(id)).length}</span></button>`).join('')+`<button class="nav-item ${collection==='portais'?'active':''}" data-col="portais">Portais & Mirrors <span>${mirrors?mirrors.portals.length:5}</span></button>`;
 }
-function countFor(id){if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
+function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
+function openMobile(g,startIdx){
+ const cands=GameLauncher.buildGameCandidates(g);
+ const cand=cands[startIdx]||cands[0];
+ if(!cand){toast('Sem servidor disponível para este jogo');return}
+ const win=window.open('about:blank','_blank');
+ if(!win){toast('Permita pop-ups para usar o Modo Celular');return}
+ const layout=(g.k||[]).includes('corrida-esportes')?'corrida':((g.k||[]).includes('plataforma')?'setas':'wasd');
+ const KEYS={
+  wasd:[['W','KeyW','w'],['A','KeyA','a'],['S','KeyS','s'],['D','KeyD','d'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['Q','KeyQ','q'],['E','KeyE','e'],['SHIFT','ShiftLeft','Shift']],
+  setas:[['↑','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['SHIFT','ShiftLeft','Shift']],
+  corrida:[['↑ Acelerar','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓ Freio','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['R','KeyR','r'],['SHIFT Nitro','ShiftLeft','Shift']]};
+ const btns=KEYS[layout].map(k=>`<button class="kb" data-code="${k[1]}" data-key="${k[2]}">${k[0]}</button>`).join('');
+ win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>${esc(g.n)} — Modo Celular</title><style>
+ *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B0D10;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif}
+ #bar{position:fixed;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(11,13,16,.92);color:#EDEFF2;z-index:5;font-size:.82rem}
+ #bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #bar button{background:#7A0F1B;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-weight:700}
+ iframe{border:0;width:100%;height:100dvh;display:block;padding-top:40px;background:#000}
+ #keys{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(5,6,9,.88) 30%);touch-action:none}
+ .kb{min-width:52px;height:52px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(18,22,28,.78);color:#fff;font-weight:700;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none}
+ .kb.on{background:#C8102E;border-color:#C8102E}
+ #hint{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:rgba(5,6,9,.85);color:#EDEFF2;padding:6px 12px;border-radius:8px;font-size:.75rem;z-index:6;display:none}
+ </style></head><body>
+ <div id="bar"><button onclick="location.reload()">Recarregar</button><b>${esc(g.n)}</b><span style="opacity:.65">Modo Celular · controles: ${layout.toUpperCase()}</span></div>
+ <iframe id="game" allow="fullscreen;gamepad;autoplay" allowfullscreen></iframe>
+ <div id="hint">Este servidor não aceita teclado touch (jogo externo). Toque no jogo para jogar.</div>
+ <div id="keys">${btns}</div>
+ <script>
+ var frame=document.getElementById('game'), src=${JSON.stringify(cand.url)}, type=${JSON.stringify(cand.type||'iframe')}, hintShown=false;
+ function send(type,code,key){
+   try{
+     var w=frame.contentWindow, doc=w.document;
+     var ev=new w.KeyboardEvent(type,{code:code,key:key,bubbles:true,cancelable:true});
+     (doc.activeElement||doc.body||doc).dispatchEvent(ev); doc.dispatchEvent(ev);
+   }catch(e){ if(!hintShown){hintShown=true;document.getElementById('hint').style.display='block';} }
+ }
+ document.querySelectorAll('.kb').forEach(function(b){
+   var down=function(e){e.preventDefault();b.classList.add('on');try{frame.focus();frame.contentWindow.focus();}catch(_){} send('keydown',b.dataset.code,b.dataset.key);};
+   var up=function(e){e.preventDefault();b.classList.remove('on');send('keyup',b.dataset.code,b.dataset.key);};
+   b.addEventListener('touchstart',down,{passive:false}); b.addEventListener('touchend',up,{passive:false}); b.addEventListener('touchcancel',up,{passive:false});
+   b.addEventListener('mousedown',down); b.addEventListener('mouseup',up); b.addEventListener('mouseleave',up);
+ });
+ if(type==='html'){
+   fetch(src).then(function(r){return r.text()}).then(function(html){
+     var base=src.slice(0,src.lastIndexOf('/')+1);
+     if(!/<base/i.test(html)) html=html.replace(/<head[^>]*>/i,function(m){return m+'<base href="'+base+'">'});
+     frame.srcdoc=html;
+   }).catch(function(){ frame.src=src; });
+ } else { frame.src=src; }
+ <\/script></body></html>`);
+ win.document.close();
+}
 function openGame(g){
  currentGame=g;
  $('#game-modal').hidden=false;
@@ -122,12 +175,119 @@ function renderCredits(){
  $('#credits-list').innerHTML=list.map(c=>`<article class="credit-card" style="--portal:${c.color}"><h3>${esc(c.name)}</h3><span class="badge">${esc(c.countLabel)}</span><p><strong>${esc(c.role)}</strong></p><p>${esc(c.authors)}</p><small>${esc(c.notes)}</small>${c.url?`<br><a href="${esc(c.url)}" target="_blank" rel="noopener">Visitar fonte ↗</a>`:''}</article>`).join('');
  $('#credits-footer-list').innerHTML=list.map(c=>`<span>${esc(c.name)} — ${esc(c.authors)}</span>`).join('');
 }
+/* Fachada escolar: o site real só aparece com Shift+K+A (lembra na sessão) */
+(function gate(){
+ const gateEl=document.getElementById('gate'); if(!gateEl)return;
+ /* SEM memória: toda carga da página começa no disfarce, sempre. */
+ const lock=()=>{ gateEl.hidden=false; try{gateEl.scrollTop=0}catch(e){} document.body.classList.add('locked'); window.scrollTo(0,0); };
+ const unlock=()=>{ gateEl.hidden=true; document.body.classList.remove('locked'); const si=document.getElementById('search-input'); if(si)si.focus(); };
+ window.__eeLock=lock;
+ try{sessionStorage.removeItem('ee_gate')}catch(e){}
+ lock();
+ /* Se o navegador restaurar a página do cache (voltar/avançar), trava de novo */
+ addEventListener('pageshow',e=>{ if(e.persisted) lock(); });
+ const held=new Set();
+ addEventListener('keydown',e=>{
+   held.add(e.key.length===1?e.key.toUpperCase():e.key);
+   if(held.has('Shift')&&held.has('K')&&held.has('A')){held.clear();unlock()}
+   if(e.repeat)return;
+ },true);
+ addEventListener('keyup',e=>{held.delete(e.key.length===1?e.key.toUpperCase():e.key)},true);
+ addEventListener('blur',()=>held.clear());
+
+ /* ===== Fachada interativa: quiz + ferramentas (tudo local, sem servidor) ===== */
+ const G=id=>document.getElementById(id);
+ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ const QB={
+  mat:[
+   ['Quanto é 3/4 + 1/8?',['4/12','7/8','4/8','1'],1,'3/4 equivale a 6/8; então 6/8 + 1/8 = 7/8.'],
+   ['Um produto custa R$ 80 e tem 25% de desconto. Preço final?',['R$ 55','R$ 60','R$ 65','R$ 75'],1,'25% de 80 é 20; 80 − 20 = 60.'],
+   ['Qual é a área de um retângulo de 9 cm por 5 cm?',['14 cm²','28 cm²','45 cm²','90 cm²'],2,'Área = base × altura = 9 × 5 = 45 cm².'],
+   ['Quanto é 1,5 + 2,75?',['3,25','4,15','4,25','4,75'],2,'1,50 + 2,75 = 4,25.'],
+   ['Qual é 10% de 240?',['12','24','30','40'],1,'10% é um décimo: 240 ÷ 10 = 24.'],
+   ['Quanto é 2/3 − 1/3?',['1/3','1/6','1/9','3/3'],0,'Denominadores iguais: 2/3 − 1/3 = 1/3.'],
+   ['Volume de um cubo de aresta 3 cm?',['9 cm³','18 cm³','27 cm³','36 cm³'],2,'Volume = 3 × 3 × 3 = 27 cm³.'],
+   ['Uma receita usa 250 ml de leite. Para 3 receitas?',['500 ml','650 ml','750 ml','800 ml'],2,'250 × 3 = 750 ml.']],
+  por:[
+   ['Qual é o plural de “cidadão”?',['cidadões','cidadãos','cidades','cidadães'],1,'O plural de cidadão é cidadãos.'],
+   ['Em “A menina correu rápido”, o sujeito é:',['correu','rápido','A menina','menina correu'],2,'Quem correu? A menina — esse é o sujeito.'],
+   ['Qual palavra está escrita corretamente?',['excessão','exceção','ecessão','exessão'],1,'A forma correta é “exceção”, com ç.'],
+   ['Sinônimo de “feliz”: ',['triste','contente','cansado','quieto'],1,'Contente tem sentido próximo de feliz.'],
+   ['Qual é o antônimo de “cheio”?',['grande','vazio','pesado','novo'],1,'O contrário de cheio é vazio.'],
+   ['Em qual frase a vírgula está bem usada?',['Eu gosto de ler, e estudar.','Eu, gosto de ler e estudar.','Eu gosto de ler, estudar e desenhar.','Eu gosto, de ler estudar e desenhar.'],2,'A vírgula separa itens de uma lista.'],
+   ['“Ele trouxe o livro para mim.” A palavra “mim” é:',['verbo','pronome','adjetivo','advérbio'],1,'“Mim” é pronome pessoal oblíquo.'],
+   ['Qual frase está no futuro?',['Eu estudo hoje.','Eu estudei ontem.','Eu estudarei amanhã.','Eu estudava sempre.'],2,'“Estudarei” indica ação futura.']],
+  cie:[
+   ['Qual planeta é conhecido como Planeta Vermelho?',['Vênus','Marte','Júpiter','Mercúrio'],1,'Marte tem cor avermelhada por causa do óxido de ferro.'],
+   ['A água ferve a quantos graus Celsius ao nível do mar?',['90 °C','95 °C','100 °C','120 °C'],2,'Ao nível do mar, a água ferve a 100 °C.'],
+   ['Qual órgão bombeia o sangue pelo corpo?',['Pulmão','Fígado','Coração','Rim'],2,'O coração é uma bomba muscular.'],
+   ['As plantas produzem alimento por meio da:',['respiração','fotossíntese','digestão','evaporação'],1,'Na fotossíntese, a planta usa luz, água e gás carbônico.'],
+   ['Qual é o maior oceano da Terra?',['Atlântico','Índico','Ártico','Pacífico'],3,'O Pacífico é o maior oceano do planeta.'],
+   ['O que a gravidade faz?',['Aquece os objetos','Atrai os objetos uns aos outros','Produz luz','Produz som'],1,'A gravidade é uma força de atração.'],
+   ['Qual animal é um mamífero?',['Tubarão','Golfinho','Polvo','Pinguim'],1,'Golfinhos são mamíferos: respiram ar e amamentam.'],
+   ['Quantos estados físicos mais comuns tem a água?',['2','3','4','5'],1,'Sólido, líquido e gasoso.']]
+ };
+ let gqRound=null,gqAnswered=0,gqRight=0;
+ const totalScore=()=>store.get('ee_gate_score',0);
+ const showScore=()=>{const el=G('gq-score'); if(el)el.textContent=totalScore()+' acertos no total'};
+ function startQuiz(shuffle){
+   const sub=G('gq-subject').value; const pool=[...QB[sub]];
+   if(shuffle)pool.sort(()=>Math.random()-.5);
+   gqRound=pool.slice(0,6); gqAnswered=0; gqRight=0;
+   G('gq-result').hidden=true;
+   G('gq-body').innerHTML=gqRound.map((q,i)=>`<div class="gq-q"><h3>Questão ${i+1} — ${q[0]}</h3><div class="gq-opts">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><p class="gq-why" id="gq-why-${i}" hidden>${q[3]}</p></div>`).join('');
+   G('gq-body').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{
+     const qi=+b.dataset.q,oi=+b.dataset.o,q=gqRound[qi];
+     b.parentElement.querySelectorAll('button').forEach(x=>{x.disabled=true; if(+x.dataset.o===q[2])x.classList.add('ok')});
+     if(oi===q[2]){gqRight++; store.set('ee_gate_score',totalScore()+1); showScore()} else b.classList.add('bad');
+     G('gq-why-'+qi).hidden=false; gqAnswered++;
+     if(gqAnswered===gqRound.length){const r=G('gq-result'); r.hidden=false; r.innerHTML=`<strong>Rodada completa!</strong><br>Você acertou ${gqRight} de ${gqRound.length}. ${gqRight>=5?'Excelente trabalho!':gqRight>=3?'Muito bem — revise as explicações e tente de novo.':'Bom começo! Leia as explicações e tente outra rodada.'}`; r.scrollIntoView({behavior:'smooth',block:'nearest'})}
+   });
+ }
+ if(G('gq-start')){G('gq-start').onclick=()=>startQuiz(false); G('gq-shuffle').onclick=()=>startQuiz(true); showScore()}
+
+ /* Timer de foco */
+ let tSec=25*60,tInt=null;
+ const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+ const drawT=()=>{if(G('gt-timer'))G('gt-timer').textContent=fmt(tSec)};
+ if(G('gt-start')){drawT(); G('gt-mins').onchange=e=>{tSec=+e.target.value*60; clearInterval(tInt); tInt=null; G('gt-start').textContent='Começar'; drawT()};
+  G('gt-reset').onclick=()=>{clearInterval(tInt); tInt=null; tSec=+G('gt-mins').value*60; G('gt-start').textContent='Começar'; G('gt-msg').textContent='Reserve um tempinho só para você.'; drawT()};
+  G('gt-start').onclick=()=>{ if(tInt){clearInterval(tInt); tInt=null; G('gt-start').textContent='Continuar'; return}
+   G('gt-start').textContent='Pausar'; G('gt-msg').textContent='Foco ligado. Respire e avance um passo de cada vez.';
+   tInt=setInterval(()=>{tSec--; drawT(); if(tSec<=0){clearInterval(tInt); tInt=null; G('gt-start').textContent='Começar'; G('gt-msg').textContent='Tempo concluído! Faça uma pausa, beba água e revise suas anotações.'; try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}}
+
+ /* Bloquinho */
+ if(G('gt-notes')){G('gt-notes').value=store.get('ee_gate_notes',''); let nt; G('gt-notes').oninput=e=>{clearTimeout(nt); G('gt-notes-msg').textContent='Digitando...'; nt=setTimeout(()=>{store.set('ee_gate_notes',e.target.value); G('gt-notes-msg').textContent='Salvo neste navegador ♡'},350)}}
+
+ /* Checklist do dia */
+ const TASKS=['Ler um resumo ou capítulo','Fazer pelo menos 5 questões','Revisar as anotações de ontem','Organizar a mochila e o material','Ler 15 minutos por prazer'];
+ const dayKey='ee_gate_check_'+new Date().toISOString().slice(0,10);
+ function drawChecks(){const done=store.get(dayKey,[]); G('gt-checks').innerHTML=TASKS.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}> ${t}</label>`).join('');
+  G('gt-checks').querySelectorAll('input').forEach(c=>c.onchange=()=>{let d=store.get(dayKey,[]); d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i); store.set(dayKey,d); drawChecks()});
+  G('gt-bar').style.width=(done.length/TASKS.length*100)+'%'; G('gt-check-msg').textContent=done.length+' de '+TASKS.length+' tarefas feitas'+(done.length===TASKS.length?' — dia completo, parabéns!':'')}
+ if(G('gt-checks')){drawChecks(); G('gt-check-reset').onclick=()=>{store.set(dayKey,[]); drawChecks()}}
+
+ /* Tema de redação */
+ const THEMES=['Os desafios da leitura entre jovens na era das telas','A importância da ciência no cotidiano das famílias brasileiras','Caminhos para valorizar a cultura local nas escolas','O papel da amizade na formação dos estudantes','Como pequenas atitudes ajudam o meio ambiente da sua cidade','A importância do esporte na vida escolar','Tecnologia na sala de aula: aliada ou distração?','O valor de aprender uma segunda língua desde cedo'];
+ if(G('gt-essay-btn'))G('gt-essay-btn').onclick=()=>{G('gt-essay').textContent='“'+THEMES[Math.floor(Math.random()*THEMES.length)]+'” — escreva introdução, dois argumentos e uma conclusão com proposta de solução.'};
+
+ /* Tabuada */
+ let ma=7,mb=8,mStreak=store.get('ee_gate_mult',0);
+ function newMult(){ma=2+Math.floor(Math.random()*8); mb=2+Math.floor(Math.random()*8); G('gt-mult-q').textContent=ma+' × '+mb+' = ?'; G('gt-mult-a').value=''; G('gt-mult-msg').textContent='Acertos seguidos: '+mStreak}
+ if(G('gt-mult-btn')){newMult(); const check=()=>{const v=+G('gt-mult-a').value; if(G('gt-mult-a').value==='' )return; if(v===ma*mb){mStreak++; store.set('ee_gate_mult',mStreak); G('gt-mult-msg').textContent='Correto! Acertos seguidos: '+mStreak; setTimeout(newMult,650)} else {mStreak=0; store.set('ee_gate_mult',0); G('gt-mult-msg').textContent='Quase! '+ma+' × '+mb+' = '+(ma*mb)+'. Tente a próxima.'; setTimeout(newMult,1300)}}; G('gt-mult-btn').onclick=check; G('gt-mult-a').onkeydown=e=>{if(e.key==='Enter')check()}}
+
+ /* Contagem até a formatura */
+ const GRADES=['1º ano','2º ano','3º ano','4º ano','5º ano','6º ano','7º ano','8º ano','9º ano','1ª série EM','2ª série EM','3ª série EM'];
+ if(G('gt-grade')){const upd=()=>{const left=GRADES.length-1-GRADES.indexOf(G('gt-grade').value); G('gt-grade-msg').textContent=left===0?'É o ano da formatura! Capriche na revisão final e no ENEM. Boa sorte!':'Faltam '+left+' etapa'+(left>1?'s':'')+' até a formatura. Um passo de cada vez!'}; G('gt-grade').onchange=upd; upd()}
+})();
 async function init(){
  ProfileStore.init();
  // engines need DOM
  BgEngine.init(); CursorEngine.init(); CloakManager.init();
  try{const [g,m]=await Promise.all([fetch('data/games.json').then(r=>r.json()),fetch('data/mirrors.json').then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
- SocialHub.init();
+ // Chat global preguiçoso: relays só conectam ao abrir o chat ou após 6s ocioso
+ window.__lazySocial=()=>{ if(window.__socialReady)return; window.__socialReady=true; try{SocialHub.init()}catch(e){} };
+ if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000);
  applySettings(); renderNav(); renderHero(); render(); renderProfile(); renderCredits();
  // cdn select options
  $('#set-cdn').innerHTML=GameLauncher.getCdnProviders().map(p=>`<option value="${p.idx}">${p.host}</option>`).join(''); $('#set-cdn').value=settings.cdn;
@@ -159,6 +319,7 @@ function bind(){
  $('#search-input').addEventListener('input',e=>{query=e.target.value;shown=60;render()});
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
  $('#load-more').onclick=()=>{shown+=60;render()};
+ $('#lock-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__eeLock)window.__eeLock();};
  $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
  $('#search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';render()}});
@@ -172,7 +333,7 @@ function bind(){
  $('#export-btn').onclick=()=>{const blob=new Blob([ProfileStore.exportBackup()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estudo-escolar-backup.json';a.click()};
  $('#import-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{ProfileStore.importBackup(t);applySettings();toast('Backup importado!','success');location.reload()}catch(err){toast('Backup inválido','warn')}})};
  // chat
- $('#chat-toggle').onclick=()=>{const d=$('#chat-drawer');d.classList.toggle('open');SocialHub.setChatOpen(d.classList.contains('open'));renderChat()};
+ $('#chat-toggle').onclick=()=>{if(window.__lazySocial)window.__lazySocial();const d=$('#chat-drawer');d.classList.toggle('open');SocialHub.setChatOpen(d.classList.contains('open'));renderChat()};
  $('#chat-close').onclick=()=>{$('#chat-drawer').classList.remove('open');SocialHub.setChatOpen(false)};
  $$('.chat-tab').forEach(t=>t.onclick=()=>{$$('.chat-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');SocialHub.setChannel(t.dataset.ch);renderChat()});
  $('#chat-send').onclick=sendChat; $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
@@ -193,6 +354,7 @@ function bind(){
  document.addEventListener('click',e=>{if(!menuDrop.hidden&&!e.target.closest('.top-actions')){menuDrop.hidden=true;menuBtn.setAttribute('aria-expanded','false')}});
  menuDrop.addEventListener('click',()=>{menuDrop.hidden=true;menuBtn.setAttribute('aria-expanded','false')});}
  const focusBtn=$('#focus-btn'); if(focusBtn)focusBtn.onclick=()=>{settings.focus=!settings.focus;applySettings();toast(settings.focus?'Modo foco ativado: só busca e jogos':'Modo foco desativado')};
+ $('#mobile-btn').onclick=()=>{ if(!currentGame)return; const idx=Number($('#modal-mirrors').value||0); openMobile(currentGame,idx); };
  $('#profile-btn').onclick=()=>openModal('profile-modal'); $('#leaderboard-btn').onclick=()=>openModal('leaderboard-modal'); $('#studio-btn').onclick=()=>openModal('studio-modal'); $('#credits-btn').onclick=()=>openModal('credits-modal');
 }
 document.addEventListener('DOMContentLoaded',init);
