@@ -178,10 +178,14 @@ function renderCredits(){
 /* Fachada escolar: o site real só aparece com Shift+K+A (lembra na sessão) */
 (function gate(){
  const gateEl=document.getElementById('gate'); if(!gateEl)return;
- const unlock=()=>{ gateEl.hidden=true; document.body.classList.remove('locked'); try{sessionStorage.setItem('ee_gate','1')}catch(e){} const si=document.getElementById('search-input'); if(si)si.focus(); };
- let open=false; try{open=sessionStorage.getItem('ee_gate')==='1'}catch(e){}
- if(open){gateEl.hidden=true;return}
- document.body.classList.add('locked');
+ /* SEM memória: toda carga da página começa no disfarce, sempre. */
+ const lock=()=>{ gateEl.hidden=false; try{gateEl.scrollTop=0}catch(e){} document.body.classList.add('locked'); window.scrollTo(0,0); };
+ const unlock=()=>{ gateEl.hidden=true; document.body.classList.remove('locked'); const si=document.getElementById('search-input'); if(si)si.focus(); };
+ window.__eeLock=lock;
+ try{sessionStorage.removeItem('ee_gate')}catch(e){}
+ lock();
+ /* Se o navegador restaurar a página do cache (voltar/avançar), trava de novo */
+ addEventListener('pageshow',e=>{ if(e.persisted) lock(); });
  const held=new Set();
  addEventListener('keydown',e=>{
    held.add(e.key.length===1?e.key.toUpperCase():e.key);
@@ -315,6 +319,7 @@ function bind(){
  $('#search-input').addEventListener('input',e=>{query=e.target.value;shown=60;render()});
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
  $('#load-more').onclick=()=>{shown+=60;render()};
+ $('#lock-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__eeLock)window.__eeLock();};
  $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
  $('#search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';render()}});
