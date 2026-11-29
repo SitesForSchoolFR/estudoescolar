@@ -3,9 +3,10 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEFAULTS={theme:'neon',accent:'#7A0F1B',accent2:'#C8102E',bgMode:'static',focus:false,bgSpeed:1,bgDensity:1,ripples:true,bgImage:'',cursor:'neon',cursorTrail:true,cursorScale:1,sound:true,volume:.6,cdn:0,hud:true,density:'normal',tilt:true,sort:'popular'};
+const DEFAULTS={theme:'neon',accent:'#F5F5F7',accent2:'#FFFFFF',bgMode:'static',focus:false,bgSpeed:1,bgDensity:1,ripples:true,bgImage:'',cursor:'neon',cursorTrail:true,cursorScale:1,sound:true,volume:.6,cdn:0,hud:true,density:'normal',tilt:true,sort:'popular'};
 let settings={...DEFAULTS}; try{Object.assign(settings,JSON.parse(localStorage.getItem('ee_settings_v1')||'{}'))}catch(e){}
 if(settings.accent==='#6366f1'&&settings.accent2==='#22d3ee'){settings.accent=DEFAULTS.accent;settings.accent2=DEFAULTS.accent2} // redesign migration (cores padrão antigas)
+if(settings.accent==='#7A0F1B'||settings.accent==='#191919'){settings.accent=DEFAULTS.accent;settings.accent2=DEFAULTS.accent2} // migração monocromo
 let games=[],mirrors=null,collection='todos',query='',shown=60,currentGame=null,lbSort='xp';
 const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
@@ -50,12 +51,12 @@ function coverHTML(g){
  const urls=GameLauncher.resolveCoverUrls(g).filter(Boolean);
  const first=urls[0]||'';
  if(!first){ // jogos sem capa na fonte: placeholder com a inicial, na paleta do site
-  const ph='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161C"/><stop offset="1" stop-color="#7A0F1B"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="96" fill="#EDEFF2">${(g.n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
+  const ph='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161C"/><stop offset="1" stop-color="#191919"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="96" fill="#EDEFF2">${(g.n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
   return `<img loading="lazy" alt="${esc(g.n)}" src="${ph}">`;
  }
  return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
 }
-window.imgFallback=function(img){const f=JSON.parse(img.dataset.fallbacks||'[]');if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A0F1B"/><stop offset="1" stop-color="#C8102E"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="120" text-anchor="middle" font-family="Arial" font-size="42" fill="white">🎮</text></svg>`)}}
+window.imgFallback=function(img){const f=JSON.parse(img.dataset.fallbacks||'[]');if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#191919"/><stop offset="1" stop-color="#E8E8E8"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="120" text-anchor="middle" font-family="Arial" font-size="42" fill="white">🎮</text></svg>`)}}
 function render(){
  const isPortals=collection==='portais';
  $('#portals-view').hidden=!isPortals; $('#games-view').hidden=isPortals;
@@ -98,11 +99,11 @@ function openMobile(g,startIdx){
  *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B0D10;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif}
  #bar{position:fixed;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(11,13,16,.92);color:#EDEFF2;z-index:5;font-size:.82rem}
  #bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #bar button{background:#7A0F1B;color:#fff;border:0;border-radius:7px;padding:6px 12px;font-weight:700}
+ #bar button{background:#F5F5F7;color:#111;border:0;border-radius:7px;padding:6px 12px;font-weight:700}
  iframe{border:0;width:100%;height:100dvh;display:block;padding-top:40px;background:#000}
  #keys{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(5,6,9,.88) 30%);touch-action:none}
  .kb{min-width:52px;height:52px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(18,22,28,.78);color:#fff;font-weight:700;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none}
- .kb.on{background:#C8102E;border-color:#C8102E}
+ .kb.on{background:#F5F5F7;border-color:#fff;color:#111}
  #hint{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:rgba(5,6,9,.85);color:#EDEFF2;padding:6px 12px;border-radius:8px;font-size:.75rem;z-index:6;display:none}
  </style></head><body>
  <div id="bar"><button onclick="location.reload()">Recarregar</button><b>${esc(g.n)}</b><span style="opacity:.65">Modo Celular · controles: ${layout.toUpperCase()}</span></div>

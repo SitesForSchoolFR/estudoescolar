@@ -54,7 +54,7 @@
   /* ---------- CSS ---------- */
   function css() {
     return "" +
-    ".ee2{--ee-bg:#0B0D10;--ee-s:#12161C;--ee-s2:#171C24;--ee-b:#232a33;--ee-t:#EDEFF2;--ee-m:#9AA3AD;--ee-a:#7A0F1B;--ee-a2:#C8102E;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1200px 500px at 50% -10%,#171017,var(--ee-bg));color:var(--ee-t);border:1px solid var(--ee-b);border-radius:16px;padding:18px;position:relative;overflow:hidden}" +
+    ".ee2{--ee-bg:#0B0D10;--ee-s:#12161C;--ee-s2:#171C24;--ee-b:#232a33;--ee-t:#EDEFF2;--ee-m:#9AA3AD;--ee-a:#191919;--ee-a2:#E8E8E8;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(1200px 500px at 50% -10%,#171017,var(--ee-bg));color:var(--ee-t);border:1px solid var(--ee-b);border-radius:16px;padding:18px;position:relative;overflow:hidden}" +
     ".ee2.light{--ee-bg:#F4F4F6;--ee-s:#fff;--ee-s2:#ECECF0;--ee-b:#D8D8DE;--ee-t:#14181D;--ee-m:#5B6470;background:var(--ee-bg)}" +
     ".ee2 *{box-sizing:border-box}.ee2 ::selection{background:var(--ee-a2);color:#fff}" +
     ".ee2-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}" +
@@ -77,10 +77,10 @@
     ".ee2-card .b{padding:10px 12px}.ee2-card strong{font-size:.9rem;display:block;line-height:1.3}" +
     ".ee2-card small{color:var(--ee-m);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase}" +
     ".ee2-fav{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(5,6,9,.7);color:#fff;cursor:pointer;font-size:.9rem;line-height:1}" +
-    ".ee2-fav.on{color:#ff5b6a;border-color:#ff5b6a}" +
+    ".ee2-fav.on{color:#FFFFFF;border-color:#FFFFFF}" +
     ".ee2-cur-dot,.ee2-cur-ring{position:fixed;top:0;left:0;pointer-events:none;z-index:99999;border-radius:50%;display:none}" +
-    ".ee2-cur-dot{width:8px;height:8px;background:var(--ee-a2,#C8102E);margin:-4px 0 0 -4px}" +
-    ".ee2-cur-ring{width:30px;height:30px;border:1.5px solid rgba(200,16,46,.75);margin:-15px 0 0 -15px;transition:width .15s,height .15s,margin .15s}" +
+    ".ee2-cur-dot{width:8px;height:8px;background:var(--ee-a2,#E8E8E8);margin:-4px 0 0 -4px}" +
+    ".ee2-cur-ring{width:30px;height:30px;border:1.5px solid rgba(255,255,255,.75);margin:-15px 0 0 -15px;transition:width .15s,height .15s,margin .15s}" +
     ".ee2-chat{position:fixed;top:0;right:0;height:100dvh;width:min(380px,94vw);background:var(--ee-bg,#0B0D10);color:var(--ee-t,#EDEFF2);border-left:1px solid var(--ee-b,#232a33);z-index:99998;display:flex;flex-direction:column;font-family:system-ui,sans-serif;transform:translateX(105%);transition:transform .18s ease}" +
     ".ee2-chat.open{transform:none}.ee2-chat header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ee-b,#232a33);font-weight:800;letter-spacing:.1em;font-size:.8rem}" +
     ".ee2-msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px}" +
@@ -137,7 +137,7 @@
             if (tag.indexOf(NS) !== 0 || S.msgs.has(ev.id)) return;
             var p = JSON.parse(ev.content);
             if (!p.text || !p.name) return;
-            S.msgs.set(ev.id, { id: ev.id, channel: tag.slice(NS.length), name: String(p.name).slice(0, 24), color: /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : "#C8102E", text: String(p.text).slice(0, 360), ts: (ev.created_at || 0) * 1000 });
+            S.msgs.set(ev.id, { id: ev.id, channel: tag.slice(NS.length), name: String(p.name).slice(0, 24), color: /^#[0-9a-fA-F]{6}$/.test(p.color) ? p.color : "#E8E8E8", text: String(p.text).slice(0, 360), ts: (ev.created_at || 0) * 1000 });
             if (S.chatBuilt) { renderMsgs(box); if (!document.querySelector(".ee2-chat.open")) { S.unread++; badge.textContent = S.unread; badge.style.display = ""; } }
           } catch (err) {}
         };
@@ -150,7 +150,7 @@
     await loadCrypto();
     if (!S.profile || !S.profile.privKey) {
       var sk = global.NostrCrypto.generateSecretKey();
-      S.profile = { name: "", privKey: sk, pubKey: global.NostrCrypto.getPublicKey(sk), color: "#C8102E" };
+      S.profile = { name: "", privKey: sk, pubKey: global.NostrCrypto.getPublicKey(sk), color: "#E8E8E8" };
     }
     var ev = await global.NostrCrypto.signEvent({ kind: 1, tags: [["t", NS + S.chatCh], ["client", "EstudoEscolar-Embed"]], content: JSON.stringify({ name: S.profile.name, avatar: "🎮", color: S.profile.color, level: 1, text: text }) }, S.profile.privKey);
     S.lastSend = now;
@@ -257,7 +257,7 @@
         loadCrypto().then(function () {
           if (!S.profile) S.profile = {};
           if (!S.profile.privKey) { S.profile.privKey = global.NostrCrypto.generateSecretKey(); S.profile.pubKey = global.NostrCrypto.getPublicKey(S.profile.privKey); }
-          S.profile.name = v; S.profile.color = S.profile.color || "#C8102E";
+          S.profile.name = v; S.profile.color = S.profile.color || "#E8E8E8";
           try { localStorage.setItem("ee_embed_profile", JSON.stringify(S.profile)); } catch (err) {}
           paintName();
         });
