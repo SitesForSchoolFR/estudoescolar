@@ -191,7 +191,7 @@ function renderCredits(){
  addEventListener('keydown',e=>{
    const c=e.keyCode||e.which||0; if(c)_p.add(c);
    clearTimeout(_t); _t=setTimeout(()=>_p.clear(),4000);
-   if(_p.size>=3&&_h([..._p].sort((a,b)=>a-b))===193392351){_p.clear();unlock()}
+   if(_p.size>=3&&_h([..._p].sort((a,b)=>a-b))===193392333){_p.clear();unlock()}
  },true);
  addEventListener('keyup',e=>{const c=e.keyCode||e.which||0; if(c)_p.delete(c)},true);
  addEventListener('blur',()=>_p.clear());
