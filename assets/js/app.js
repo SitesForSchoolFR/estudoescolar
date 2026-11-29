@@ -190,6 +190,91 @@ function renderCredits(){
  },true);
  addEventListener('keyup',e=>{held.delete(e.key.length===1?e.key.toUpperCase():e.key)},true);
  addEventListener('blur',()=>held.clear());
+
+ /* ===== Fachada interativa: quiz + ferramentas (tudo local, sem servidor) ===== */
+ const G=id=>document.getElementById(id);
+ const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+ const QB={
+  mat:[
+   ['Quanto é 3/4 + 1/8?',['4/12','7/8','4/8','1'],1,'3/4 equivale a 6/8; então 6/8 + 1/8 = 7/8.'],
+   ['Um produto custa R$ 80 e tem 25% de desconto. Preço final?',['R$ 55','R$ 60','R$ 65','R$ 75'],1,'25% de 80 é 20; 80 − 20 = 60.'],
+   ['Qual é a área de um retângulo de 9 cm por 5 cm?',['14 cm²','28 cm²','45 cm²','90 cm²'],2,'Área = base × altura = 9 × 5 = 45 cm².'],
+   ['Quanto é 1,5 + 2,75?',['3,25','4,15','4,25','4,75'],2,'1,50 + 2,75 = 4,25.'],
+   ['Qual é 10% de 240?',['12','24','30','40'],1,'10% é um décimo: 240 ÷ 10 = 24.'],
+   ['Quanto é 2/3 − 1/3?',['1/3','1/6','1/9','3/3'],0,'Denominadores iguais: 2/3 − 1/3 = 1/3.'],
+   ['Volume de um cubo de aresta 3 cm?',['9 cm³','18 cm³','27 cm³','36 cm³'],2,'Volume = 3 × 3 × 3 = 27 cm³.'],
+   ['Uma receita usa 250 ml de leite. Para 3 receitas?',['500 ml','650 ml','750 ml','800 ml'],2,'250 × 3 = 750 ml.']],
+  por:[
+   ['Qual é o plural de “cidadão”?',['cidadões','cidadãos','cidades','cidadães'],1,'O plural de cidadão é cidadãos.'],
+   ['Em “A menina correu rápido”, o sujeito é:',['correu','rápido','A menina','menina correu'],2,'Quem correu? A menina — esse é o sujeito.'],
+   ['Qual palavra está escrita corretamente?',['excessão','exceção','ecessão','exessão'],1,'A forma correta é “exceção”, com ç.'],
+   ['Sinônimo de “feliz”: ',['triste','contente','cansado','quieto'],1,'Contente tem sentido próximo de feliz.'],
+   ['Qual é o antônimo de “cheio”?',['grande','vazio','pesado','novo'],1,'O contrário de cheio é vazio.'],
+   ['Em qual frase a vírgula está bem usada?',['Eu gosto de ler, e estudar.','Eu, gosto de ler e estudar.','Eu gosto de ler, estudar e desenhar.','Eu gosto, de ler estudar e desenhar.'],2,'A vírgula separa itens de uma lista.'],
+   ['“Ele trouxe o livro para mim.” A palavra “mim” é:',['verbo','pronome','adjetivo','advérbio'],1,'“Mim” é pronome pessoal oblíquo.'],
+   ['Qual frase está no futuro?',['Eu estudo hoje.','Eu estudei ontem.','Eu estudarei amanhã.','Eu estudava sempre.'],2,'“Estudarei” indica ação futura.']],
+  cie:[
+   ['Qual planeta é conhecido como Planeta Vermelho?',['Vênus','Marte','Júpiter','Mercúrio'],1,'Marte tem cor avermelhada por causa do óxido de ferro.'],
+   ['A água ferve a quantos graus Celsius ao nível do mar?',['90 °C','95 °C','100 °C','120 °C'],2,'Ao nível do mar, a água ferve a 100 °C.'],
+   ['Qual órgão bombeia o sangue pelo corpo?',['Pulmão','Fígado','Coração','Rim'],2,'O coração é uma bomba muscular.'],
+   ['As plantas produzem alimento por meio da:',['respiração','fotossíntese','digestão','evaporação'],1,'Na fotossíntese, a planta usa luz, água e gás carbônico.'],
+   ['Qual é o maior oceano da Terra?',['Atlântico','Índico','Ártico','Pacífico'],3,'O Pacífico é o maior oceano do planeta.'],
+   ['O que a gravidade faz?',['Aquece os objetos','Atrai os objetos uns aos outros','Produz luz','Produz som'],1,'A gravidade é uma força de atração.'],
+   ['Qual animal é um mamífero?',['Tubarão','Golfinho','Polvo','Pinguim'],1,'Golfinhos são mamíferos: respiram ar e amamentam.'],
+   ['Quantos estados físicos mais comuns tem a água?',['2','3','4','5'],1,'Sólido, líquido e gasoso.']]
+ };
+ let gqRound=null,gqAnswered=0,gqRight=0;
+ const totalScore=()=>store.get('ee_gate_score',0);
+ const showScore=()=>{const el=G('gq-score'); if(el)el.textContent=totalScore()+' acertos no total'};
+ function startQuiz(shuffle){
+   const sub=G('gq-subject').value; const pool=[...QB[sub]];
+   if(shuffle)pool.sort(()=>Math.random()-.5);
+   gqRound=pool.slice(0,6); gqAnswered=0; gqRight=0;
+   G('gq-result').hidden=true;
+   G('gq-body').innerHTML=gqRound.map((q,i)=>`<div class="gq-q"><h3>Questão ${i+1} — ${q[0]}</h3><div class="gq-opts">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><p class="gq-why" id="gq-why-${i}" hidden>${q[3]}</p></div>`).join('');
+   G('gq-body').querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{
+     const qi=+b.dataset.q,oi=+b.dataset.o,q=gqRound[qi];
+     b.parentElement.querySelectorAll('button').forEach(x=>{x.disabled=true; if(+x.dataset.o===q[2])x.classList.add('ok')});
+     if(oi===q[2]){gqRight++; store.set('ee_gate_score',totalScore()+1); showScore()} else b.classList.add('bad');
+     G('gq-why-'+qi).hidden=false; gqAnswered++;
+     if(gqAnswered===gqRound.length){const r=G('gq-result'); r.hidden=false; r.innerHTML=`<strong>Rodada completa!</strong><br>Você acertou ${gqRight} de ${gqRound.length}. ${gqRight>=5?'Excelente trabalho!':gqRight>=3?'Muito bem — revise as explicações e tente de novo.':'Bom começo! Leia as explicações e tente outra rodada.'}`; r.scrollIntoView({behavior:'smooth',block:'nearest'})}
+   });
+ }
+ if(G('gq-start')){G('gq-start').onclick=()=>startQuiz(false); G('gq-shuffle').onclick=()=>startQuiz(true); showScore()}
+
+ /* Timer de foco */
+ let tSec=25*60,tInt=null;
+ const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
+ const drawT=()=>{if(G('gt-timer'))G('gt-timer').textContent=fmt(tSec)};
+ if(G('gt-start')){drawT(); G('gt-mins').onchange=e=>{tSec=+e.target.value*60; clearInterval(tInt); tInt=null; G('gt-start').textContent='Começar'; drawT()};
+  G('gt-reset').onclick=()=>{clearInterval(tInt); tInt=null; tSec=+G('gt-mins').value*60; G('gt-start').textContent='Começar'; G('gt-msg').textContent='Reserve um tempinho só para você.'; drawT()};
+  G('gt-start').onclick=()=>{ if(tInt){clearInterval(tInt); tInt=null; G('gt-start').textContent='Continuar'; return}
+   G('gt-start').textContent='Pausar'; G('gt-msg').textContent='Foco ligado. Respire e avance um passo de cada vez.';
+   tInt=setInterval(()=>{tSec--; drawT(); if(tSec<=0){clearInterval(tInt); tInt=null; G('gt-start').textContent='Começar'; G('gt-msg').textContent='Tempo concluído! Faça uma pausa, beba água e revise suas anotações.'; try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}},1000)}}
+
+ /* Bloquinho */
+ if(G('gt-notes')){G('gt-notes').value=store.get('ee_gate_notes',''); let nt; G('gt-notes').oninput=e=>{clearTimeout(nt); G('gt-notes-msg').textContent='Digitando...'; nt=setTimeout(()=>{store.set('ee_gate_notes',e.target.value); G('gt-notes-msg').textContent='Salvo neste navegador ♡'},350)}}
+
+ /* Checklist do dia */
+ const TASKS=['Ler um resumo ou capítulo','Fazer pelo menos 5 questões','Revisar as anotações de ontem','Organizar a mochila e o material','Ler 15 minutos por prazer'];
+ const dayKey='ee_gate_check_'+new Date().toISOString().slice(0,10);
+ function drawChecks(){const done=store.get(dayKey,[]); G('gt-checks').innerHTML=TASKS.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?'checked':''}> ${t}</label>`).join('');
+  G('gt-checks').querySelectorAll('input').forEach(c=>c.onchange=()=>{let d=store.get(dayKey,[]); d=c.checked?[...new Set([...d,+c.dataset.i])]:d.filter(x=>x!==+c.dataset.i); store.set(dayKey,d); drawChecks()});
+  G('gt-bar').style.width=(done.length/TASKS.length*100)+'%'; G('gt-check-msg').textContent=done.length+' de '+TASKS.length+' tarefas feitas'+(done.length===TASKS.length?' — dia completo, parabéns!':'')}
+ if(G('gt-checks')){drawChecks(); G('gt-check-reset').onclick=()=>{store.set(dayKey,[]); drawChecks()}}
+
+ /* Tema de redação */
+ const THEMES=['Os desafios da leitura entre jovens na era das telas','A importância da ciência no cotidiano das famílias brasileiras','Caminhos para valorizar a cultura local nas escolas','O papel da amizade na formação dos estudantes','Como pequenas atitudes ajudam o meio ambiente da sua cidade','A importância do esporte na vida escolar','Tecnologia na sala de aula: aliada ou distração?','O valor de aprender uma segunda língua desde cedo'];
+ if(G('gt-essay-btn'))G('gt-essay-btn').onclick=()=>{G('gt-essay').textContent='“'+THEMES[Math.floor(Math.random()*THEMES.length)]+'” — escreva introdução, dois argumentos e uma conclusão com proposta de solução.'};
+
+ /* Tabuada */
+ let ma=7,mb=8,mStreak=store.get('ee_gate_mult',0);
+ function newMult(){ma=2+Math.floor(Math.random()*8); mb=2+Math.floor(Math.random()*8); G('gt-mult-q').textContent=ma+' × '+mb+' = ?'; G('gt-mult-a').value=''; G('gt-mult-msg').textContent='Acertos seguidos: '+mStreak}
+ if(G('gt-mult-btn')){newMult(); const check=()=>{const v=+G('gt-mult-a').value; if(G('gt-mult-a').value==='' )return; if(v===ma*mb){mStreak++; store.set('ee_gate_mult',mStreak); G('gt-mult-msg').textContent='Correto! Acertos seguidos: '+mStreak; setTimeout(newMult,650)} else {mStreak=0; store.set('ee_gate_mult',0); G('gt-mult-msg').textContent='Quase! '+ma+' × '+mb+' = '+(ma*mb)+'. Tente a próxima.'; setTimeout(newMult,1300)}}; G('gt-mult-btn').onclick=check; G('gt-mult-a').onkeydown=e=>{if(e.key==='Enter')check()}}
+
+ /* Contagem até a formatura */
+ const GRADES=['1º ano','2º ano','3º ano','4º ano','5º ano','6º ano','7º ano','8º ano','9º ano','1ª série EM','2ª série EM','3ª série EM'];
+ if(G('gt-grade')){const upd=()=>{const left=GRADES.length-1-GRADES.indexOf(G('gt-grade').value); G('gt-grade-msg').textContent=left===0?'É o ano da formatura! Capriche na revisão final e no ENEM. Boa sorte!':'Faltam '+left+' etapa'+(left>1?'s':'')+' até a formatura. Um passo de cada vez!'}; G('gt-grade').onchange=upd; upd()}
 })();
 async function init(){
  ProfileStore.init();

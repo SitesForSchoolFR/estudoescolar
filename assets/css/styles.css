@@ -334,3 +334,37 @@ html{scrollbar-width:thin;scrollbar-color:#3a2126 var(--bg2)}
 /* Rodapé com divisória em degradê */
 footer{border-top:0;background:linear-gradient(180deg,transparent,rgba(122,15,27,.06))}
 footer::before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(200,16,46,.5),transparent);margin:-26px -20px 22px}
+
+/* ===== Fachada interativa: quiz + ferramentas ===== */
+.gate-panel{background:#fff;border:1px solid #E7E2D6;border-radius:14px;padding:20px}
+.gate-tools-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:18px}
+.gate-tools-grid .gate-panel strong{display:block;font-size:1.05rem;margin-bottom:8px}
+.gate-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+.gate-row label{font-family:var(--font);font-size:.85rem;color:#4A4F5C}
+#gate select,#gate input[type=number]{font-family:var(--font);font-size:.9rem;padding:9px 11px;border:1px solid #D9D2C2;border-radius:99px;background:#fff;color:#1E2230}
+.gate-btn{font-family:var(--font);font-weight:700;font-size:.88rem;padding:9px 16px;border-radius:99px;border:1px solid #7A0F1B;background:#7A0F1B;color:#fff;cursor:pointer}
+.gate-btn:hover{background:#96182a}
+.gate-btn.ghost{background:#fff;color:#7A0F1B}
+.gate-btn.ghost:hover{background:#FBF0F1}
+.gate-score,.gate-muted{font-family:var(--font);font-size:.8rem;color:#8A8578}
+.gate-result{margin-top:14px;background:#F3F8F0;border:1px solid #CFE3C4;border-radius:10px;padding:13px 15px;line-height:1.6}
+.gq-q{border-top:1px solid #EFEAE0;padding:15px 0}
+.gq-q:first-child{border-top:0}
+.gq-q h3{font-size:1rem;margin:0 0 10px}
+.gq-opts{display:grid;gap:8px}
+.gq-opts button{font-family:var(--font);text-align:left;padding:10px 13px;border:1px solid #D9D2C2;border-radius:10px;background:#FDFCFA;cursor:pointer;font-size:.92rem;color:#1E2230}
+.gq-opts button:hover:not(:disabled){border-color:#7A0F1B;background:#FBF0F1}
+.gq-opts button.ok{background:#EAF5E4;border-color:#5B8C3E;font-weight:700}
+.gq-opts button.bad{background:#FBEAEA;border-color:#B03A2E}
+.gq-opts button:disabled{cursor:default;opacity:.92}
+.gq-why{font-family:var(--font);font-size:.83rem;color:#4A4F5C;line-height:1.6;margin-top:9px;background:#FBFAF7;border-radius:8px;padding:9px 11px}
+.gate-timer{font-size:2.6rem;font-weight:700;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+#gt-notes{width:100%;font-family:var(--font);font-size:.92rem;line-height:1.6;padding:11px;border:1px solid #D9D2C2;border-radius:10px;resize:vertical;background:#FDFCFA;color:#1E2230;box-sizing:border-box}
+.gate-checks{display:grid;gap:8px;margin:10px 0}
+.gate-checks label{font-family:var(--font);font-size:.9rem;display:flex;gap:9px;align-items:center;cursor:pointer}
+.gate-checks input{accent-color:#7A0F1B;width:17px;height:17px}
+.gate-bar{height:9px;background:#EFEAE0;border-radius:99px;overflow:hidden;margin:10px 0}
+.gate-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C8102E,#7A0F1B);transition:width .35s}
+.gate-essay{line-height:1.65;color:#333947;min-height:3.2em}
+.gate-mult{font-size:1.35rem;font-weight:700}
+#gt-mult-a{width:110px}

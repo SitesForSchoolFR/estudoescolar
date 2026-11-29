@@ -13,7 +13,7 @@
 <div id="gate" role="main" aria-label="Portal de estudos">
   <div class="gate-top">
     <div class="gate-logo">✎ <strong>Estudo Escolar</strong><span>plataforma de estudos</span></div>
-    <nav class="gate-nav"><a href="#gate-series">Séries</a><a href="#gate-materias">Matérias</a><a href="#gate-enem">ENEM</a><a href="#gate-sobre">Sobre</a></nav>
+    <nav class="gate-nav"><a href="#gate-series">Séries</a><a href="#gate-materias">Matérias</a><a href="#gate-quiz-sec">Quiz</a><a href="#gate-tools">Ferramentas</a><a href="#gate-enem">ENEM</a></nav>
   </div>
   <section class="gate-hero">
     <span class="gate-tag">✦ FEITO PARA QUEM QUER APRENDER</span>
@@ -42,6 +42,67 @@
       <article><span class="gate-ico">∑</span><strong>Matemática</strong><span>De operações a equações: cada passo conta.</span></article>
       <article><span class="gate-ico">Aa</span><strong>Português</strong><span>Palavras, textos, gramática e interpretação.</span></article>
       <article><span class="gate-ico">✿</span><strong>Ciências</strong><span>Curiosidade é o começo de toda descoberta.</span></article>
+    </div>
+  </section>
+  <section id="gate-quiz-sec" class="gate-sec">
+    <h2>Quiz rápido</h2>
+    <p>Escolha a matéria, responda e veja a explicação de cada questão. Sua pontuação fica salva neste navegador.</p>
+    <div class="gate-panel">
+      <div class="gate-row">
+        <label>Matéria
+          <select id="gq-subject"><option value="mat">Matemática</option><option value="por">Português</option><option value="cie">Ciências</option></select>
+        </label>
+        <button class="gate-btn" id="gq-start" type="button">Começar quiz</button>
+        <button class="gate-btn ghost" id="gq-shuffle" type="button">Misturar questões</button>
+        <span id="gq-score" class="gate-score">0 acertos no total</span>
+      </div>
+      <div id="gq-body"><p class="gate-muted">Clique em “Começar quiz” para praticar. São 6 questões por rodada.</p></div>
+      <div id="gq-result" class="gate-result" hidden></div>
+    </div>
+  </section>
+  <section id="gate-tools" class="gate-sec">
+    <h2>Ferramentas de estudo</h2>
+    <div class="gate-tools-grid">
+      <article class="gate-panel">
+        <span class="gate-ico">◷</span><strong>Hora de focar</strong>
+        <div id="gt-timer" class="gate-timer">25:00</div>
+        <div class="gate-row">
+          <button class="gate-btn" id="gt-start" type="button">Começar</button>
+          <button class="gate-btn ghost" id="gt-reset" type="button">Reiniciar</button>
+          <select id="gt-mins" aria-label="Duração"><option value="25">25 min</option><option value="15">15 min</option><option value="5">5 min</option></select>
+        </div>
+        <small id="gt-msg" class="gate-muted">Reserve um tempinho só para você.</small>
+      </article>
+      <article class="gate-panel">
+        <span class="gate-ico">✐</span><strong>Meu bloquinho</strong>
+        <textarea id="gt-notes" rows="6" placeholder="Ideias, lembretes e resumos para depois..."></textarea>
+        <small id="gt-notes-msg" class="gate-muted">Salvo automaticamente neste navegador.</small>
+      </article>
+      <article class="gate-panel">
+        <span class="gate-ico">✦</span><strong>Checklist de hoje</strong>
+        <div id="gt-checks" class="gate-checks"></div>
+        <div class="gate-bar"><i id="gt-bar"></i></div>
+        <small id="gt-check-msg" class="gate-muted">0 de 5 tarefas feitas</small>
+        <button class="gate-btn ghost" id="gt-check-reset" type="button">Limpar dia</button>
+      </article>
+      <article class="gate-panel">
+        <span class="gate-ico">✍</span><strong>Tema de redação</strong>
+        <p id="gt-essay" class="gate-essay">Clique no botão e receba um tema para treinar.</p>
+        <button class="gate-btn" id="gt-essay-btn" type="button">Sortear tema</button>
+      </article>
+      <article class="gate-panel">
+        <span class="gate-ico">∑</span><strong>Treino de tabuada</strong>
+        <div class="gate-row"><span id="gt-mult-q" class="gate-mult">7 × 8 = ?</span>
+        <input id="gt-mult-a" type="number" inputmode="numeric" placeholder="Resposta" aria-label="Resposta da tabuada">
+        <button class="gate-btn" id="gt-mult-btn" type="button">Conferir</button></div>
+        <small id="gt-mult-msg" class="gate-muted">Acertos seguidos: 0</small>
+      </article>
+      <article class="gate-panel">
+        <span class="gate-ico">◈</span><strong>Contagem para a formatura</strong>
+        <div class="gate-row"><label>Sua série
+          <select id="gt-grade"><option>1º ano</option><option>2º ano</option><option>3º ano</option><option>4º ano</option><option>5º ano</option><option>6º ano</option><option>7º ano</option><option>8º ano</option><option selected>9º ano</option><option>1ª série EM</option><option>2ª série EM</option><option>3ª série EM</option></select></label></div>
+        <p id="gt-grade-msg" class="gate-essay">Faltam 4 etapas até a formatura. Um passo de cada vez!</p>
+      </article>
     </div>
   </section>
   <section id="gate-enem" class="gate-sec">
