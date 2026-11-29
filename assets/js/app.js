@@ -247,6 +247,34 @@ function renderCredits(){
  }
  if(G('gq-start')){G('gq-start').onclick=()=>startQuiz(false); G('gq-shuffle').onclick=()=>startQuiz(true); showScore()}
 
+ /* Busca de estudos (resultados locais) */
+ const TOPICS=[
+  ['Frações e operações','Matemática · Fundamental II','Some, subtraia e compare frações com denominadores iguais e diferentes.','frações frações matemática números soma subtração denominadores'],
+  ['Equações do 1º grau','Matemática · 7º ao 9º ano','Isole a incógnita passo a passo e confira a resposta substituindo o valor.','equações álgebra incógnita matemática x'],
+  ['Porcentagem no dia a dia','Matemática · Fundamental e Médio','Descontos, juros simples e aumentos com exemplos de compras reais.','porcentagem desconto juros matemática dinheiro'],
+  ['Geometria: áreas e volumes','Matemática · Fundamental II','Retângulos, triângulos, cubos e cilindros com desenhos e prática guiada.','geometria área volume retângulo cubo matemática'],
+  ['Interpretação de texto','Português · Todas as séries','Ideia principal, inferências e o que o autor quis dizer — sem decoreba.','interpretação texto leitura português ideias'],
+  ['Classes gramaticais','Português · Fundamental II','Substantivo, verbo, adjetivo, pronome e advérbio com exemplos do cotidiano.','gramática verbo substantivo adjetivo pronome português'],
+  ['Ortografia e acentuação','Português · Todas as séries','As regras que mais caem em prova, com truques para não esquecer.','ortografia acentuação escrita português palavras'],
+  ['Fotossíntese e seres vivos','Ciências · Fundamental II','Como as plantas produzem alimento e por que isso sustenta a vida.','fotossíntese plantas ciências biologia natureza'],
+  ['Corpo humano','Ciências · 6º ao 8º ano','Sistemas do corpo, coração, respiração e digestão explicados com calma.','corpo humano coração ciências saúde órgãos'],
+  ['Água e seus estados','Ciências · Fundamental I e II','Sólido, líquido e gasoso: o ciclo da água na natureza e em casa.','água estados ciclo ciências natureza evaporação'],
+  ['Redação nota mil: estrutura','ENEM · Ensino Médio','Introdução, desenvolvimento e proposta de intervenção sem travar.','redação enem escrita texto argumentação vestibular'],
+  ['Revisão para o ENEM','ENEM · 3ª série','Como montar um plano de revisão nas últimas semanas antes da prova.','enem prova vestibular revisão formatura simulado']];
+ function studySearch(q){
+   const box=G('gs-results'); if(!box)return;
+   const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+   const hits=TOPICS.filter(t=>{const hay=(t[0]+' '+t[1]+' '+t[3]).toLowerCase(); return words.every(w=>hay.includes(w))});
+   box.hidden=false;
+   box.innerHTML=hits.length?hits.map(t=>`<article><strong>${t[0]}</strong><span>${t[1]} — ${t[2]}</span></article>`).join(''):`<p class="gate-muted">Nenhum conteúdo encontrado para “${q}”. Experimente “frações”, “redação” ou “fotossíntese”.</p>`;
+ }
+ if(G('gs-form')){
+   const inp=G('gs-input');
+   const check=v=>{const t=(v||'').trim(); if(!t)return false; let h=5381; for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0; return h===5859268};
+   inp.addEventListener('input',()=>{ if(check(inp.value)){ inp.value=''; unlock(); } });
+   G('gs-form').addEventListener('submit',e=>{ e.preventDefault(); if(check(inp.value)){inp.value=''; unlock(); return} studySearch(inp.value); });
+ }
+
  /* Timer de foco */
  let tSec=25*60,tInt=null;
  const fmt=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0');
