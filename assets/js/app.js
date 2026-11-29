@@ -53,7 +53,7 @@ function coverHTML(g){
   const ph='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161C"/><stop offset="1" stop-color="#7A0F1B"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="96" fill="#EDEFF2">${(g.n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
   return `<img loading="lazy" alt="${esc(g.n)}" src="${ph}">`;
  }
- return `<img loading="lazy" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
+ return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
 }
 window.imgFallback=function(img){const f=JSON.parse(img.dataset.fallbacks||'[]');if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7A0F1B"/><stop offset="1" stop-color="#C8102E"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="120" text-anchor="middle" font-family="Arial" font-size="42" fill="white">🎮</text></svg>`)}}
 function render(){
@@ -196,7 +196,9 @@ async function init(){
  // engines need DOM
  BgEngine.init(); CursorEngine.init(); CloakManager.init();
  try{const [g,m]=await Promise.all([fetch('data/games.json').then(r=>r.json()),fetch('data/mirrors.json').then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
- SocialHub.init();
+ // Chat global preguiçoso: relays só conectam ao abrir o chat ou após 6s ocioso
+ window.__lazySocial=()=>{ if(window.__socialReady)return; window.__socialReady=true; try{SocialHub.init()}catch(e){} };
+ if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000);
  applySettings(); renderNav(); renderHero(); render(); renderProfile(); renderCredits();
  // cdn select options
  $('#set-cdn').innerHTML=GameLauncher.getCdnProviders().map(p=>`<option value="${p.idx}">${p.host}</option>`).join(''); $('#set-cdn').value=settings.cdn;
@@ -241,7 +243,7 @@ function bind(){
  $('#export-btn').onclick=()=>{const blob=new Blob([ProfileStore.exportBackup()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estudo-escolar-backup.json';a.click()};
  $('#import-file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{ProfileStore.importBackup(t);applySettings();toast('Backup importado!','success');location.reload()}catch(err){toast('Backup inválido','warn')}})};
  // chat
- $('#chat-toggle').onclick=()=>{const d=$('#chat-drawer');d.classList.toggle('open');SocialHub.setChatOpen(d.classList.contains('open'));renderChat()};
+ $('#chat-toggle').onclick=()=>{if(window.__lazySocial)window.__lazySocial();const d=$('#chat-drawer');d.classList.toggle('open');SocialHub.setChatOpen(d.classList.contains('open'));renderChat()};
  $('#chat-close').onclick=()=>{$('#chat-drawer').classList.remove('open');SocialHub.setChatOpen(false)};
  $$('.chat-tab').forEach(t=>t.onclick=()=>{$$('.chat-tab').forEach(x=>x.classList.remove('active'));t.classList.add('active');SocialHub.setChannel(t.dataset.ch);renderChat()});
  $('#chat-send').onclick=sendChat; $('#chat-input').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
