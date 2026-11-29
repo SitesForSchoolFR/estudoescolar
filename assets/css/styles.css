@@ -393,3 +393,14 @@ html{scrollbar-color:#3A3A3A var(--bg2)}
 .gate-checks input{accent-color:#111}
 .gq-opts button:hover:not(:disabled){border-color:#111;background:#F2F2F2}
 .gate-quiz{border-left-color:#111}
+
+/* Busca da página de estudos */
+.gate-search{display:flex;gap:9px;justify-content:center;max-width:520px;margin:26px auto 0}
+.gate-search input{flex:1;font-family:var(--font);font-size:.95rem;padding:12px 17px;border:1px solid #D9D2C2;border-radius:99px;background:#fff;color:#1E2230}
+.gate-search input:focus{outline:2px solid #111;outline-offset:1px;border-color:#111}
+.gate-results{max-width:620px;margin:18px auto 0;text-align:left;display:grid;gap:9px}
+.gate-results[hidden]{display:none}
+.gate-results article{background:#fff;border:1px solid #E7E2D6;border-radius:12px;padding:14px 16px}
+.gate-results strong{display:block;margin-bottom:3px}
+.gate-results span{color:#4A4F5C;font-size:.9rem;line-height:1.55}
+.gate-results .gate-muted{text-align:center}
