@@ -5,7 +5,7 @@
 :root{
   --bg:#0B0D10; --bg2:#0E1116; --surface:#12161C; --surface2:#161B22;
   --text:#EDEFF2; --muted:#9AA3AD; --faint:#6B7480;
-  --accent:#7A0F1B; --accent-2:#C8102E; --accent-ink:#FFFFFF;
+  --accent:#191919; --accent-2:#E8E8E8; --accent-ink:#FFFFFF;
   --border:rgba(237,239,242,.10); --border-strong:rgba(237,239,242,.22);
   --radius:10px; --fast:140ms cubic-bezier(.4,0,.2,1); --slow:200ms cubic-bezier(.22,.8,.3,1); --lift:-3px;
   --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -26,8 +26,8 @@ body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);min
 /* Fundo refinado (CSS puro, sem imagens):
    brilho vinho bem sutil no topo + grain fino + vinheta em duas camadas */
 body{background:
-  radial-gradient(1100px 480px at 50% -8%,rgba(122,15,27,.16),transparent 62%),
-  radial-gradient(900px 500px at 85% 110%,rgba(122,15,27,.07),transparent 60%),
+  radial-gradient(1100px 480px at 50% -8%,rgba(255,255,255,.16),transparent 62%),
+  radial-gradient(900px 500px at 85% 110%,rgba(255,255,255,.07),transparent 60%),
   var(--bg)}
 body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.038;
   background-image:repeating-conic-gradient(#fff 0 .0001%,transparent 0 .0002%),repeating-conic-gradient(#000 0 .0001%,transparent 0 .0002%);background-size:5px 5px,9px 9px}
@@ -123,7 +123,7 @@ select:focus-visible,input:focus-visible{outline:2px solid var(--accent-2)}
 #games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
 body.compact #games-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .game-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;transition:border-color var(--fast),background var(--fast),transform var(--slow),box-shadow var(--slow);animation:fadeSlide var(--slow) both;animation-delay:calc(min(var(--i,0),12)*22ms)}
-.game-card:hover,.game-card:focus-visible{border-color:var(--border-strong);background:var(--surface2);transform:translateY(var(--lift));box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 1px rgba(200,16,46,.12)}
+.game-card:hover,.game-card:focus-visible{border-color:var(--border-strong);background:var(--surface2);transform:translateY(var(--lift));box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.12)}
 .card-cover{position:relative;margin:-16px -16px 12px;border-radius:var(--radius) var(--radius) 0 0;overflow:hidden;background:var(--surface2);aspect-ratio:16/9}
 .card-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 320ms cubic-bezier(.22,.8,.3,1)}
 .game-card:hover .card-cover img{transform:scale(1.045)}
@@ -261,11 +261,11 @@ body.locked{overflow:hidden}
 .gate-top{position:sticky;top:0;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid #E7E2D6;z-index:5}
 .gate-logo{font-size:1.15rem}.gate-logo span{display:block;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#8A8578;font-family:var(--font)}
 .gate-nav{display:flex;gap:20px}.gate-nav a{color:#4A4F5C;text-decoration:none;font-family:var(--font);font-size:.9rem}
-.gate-nav a:hover{color:#7A0F1B;text-decoration:underline;text-underline-offset:4px}
+.gate-nav a:hover{color:#191919;text-decoration:underline;text-underline-offset:4px}
 .gate-hero{max-width:860px;margin:0 auto;padding:64px 24px 30px;text-align:center}
-.gate-tag{font-family:var(--font);font-size:.7rem;letter-spacing:.22em;color:#7A0F1B;font-weight:700}
+.gate-tag{font-family:var(--font);font-size:.7rem;letter-spacing:.22em;color:#191919;font-weight:700}
 .gate-hero h1{font-size:clamp(2rem,5.4vw,3.4rem);line-height:1.16;margin:18px 0 14px;font-weight:600}
-.gate-hero h1 em{color:#7A0F1B}
+.gate-hero h1 em{color:#191919}
 .gate-hero p{color:#4A4F5C;font-size:1.05rem;line-height:1.7;max-width:620px;margin:0 auto}
 .gate-stats{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
 .gate-stats div{background:#fff;border:1px solid #E7E2D6;border-radius:14px;padding:16px 20px;min-width:130px}
@@ -278,8 +278,8 @@ body.locked{overflow:hidden}
 .gate-grid article{background:#fff;border:1px solid #E7E2D6;border-radius:14px;padding:20px}
 .gate-grid strong{display:block;font-size:1.05rem;margin-bottom:6px}
 .gate-grid span{color:#4A4F5C;font-size:.92rem;line-height:1.6}
-.gate-ico{display:block;font-size:1.6rem;color:#7A0F1B;margin-bottom:8px}
-.gate-quiz{background:#fff;border:1px solid #E7E2D6;border-left:4px solid #7A0F1B;border-radius:12px;padding:20px;margin-top:16px}
+.gate-ico{display:block;font-size:1.6rem;color:#191919;margin-bottom:8px}
+.gate-quiz{background:#fff;border:1px solid #E7E2D6;border-left:4px solid #191919;border-radius:12px;padding:20px;margin-top:16px}
 .gate-quiz p{font-size:1.15rem;margin:8px 0}
 .gate-quiz small{color:#4A4F5C;line-height:1.6}
 .gate-foot{text-align:center;color:#8A8578;padding:38px 24px 46px;border-top:1px solid #E7E2D6;margin-top:20px;line-height:1.8}
@@ -288,9 +288,9 @@ body.locked{overflow:hidden}
 /* ===== UI refinada + fundo vivo (só CSS, leve) ===== */
 /* Fundo: brilhos vinho que respiram devagar + grain + vinheta */
 body{background:
-  radial-gradient(1000px 520px at 18% -6%,rgba(200,16,46,.13),transparent 60%),
-  radial-gradient(900px 560px at 88% 108%,rgba(122,15,27,.12),transparent 62%),
-  radial-gradient(700px 420px at 55% 45%,rgba(200,16,46,.045),transparent 65%),
+  radial-gradient(1000px 520px at 18% -6%,rgba(255,255,255,.13),transparent 60%),
+  radial-gradient(900px 560px at 88% 108%,rgba(255,255,255,.12),transparent 62%),
+  radial-gradient(700px 420px at 55% 45%,rgba(255,255,255,.045),transparent 65%),
   var(--bg);
   background-attachment:fixed}
 @keyframes eeGlow{from{background-position:0 0,0 0,0 0,0 0}to{background-position:60px -30px,-50px 40px,30px 20px,0 0}}
@@ -301,39 +301,39 @@ body{animation:eeGlow 26s ease-in-out infinite alternate}
 .logo .dot{color:var(--accent-2)}
 /* Busca em pílula */
 .search-wrap input{background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:11px 18px;transition:border-color var(--fast),box-shadow var(--fast)}
-.search-wrap input:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(200,16,46,.18)}
+.search-wrap input:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(255,255,255,.18)}
 /* Navegação lateral: item ativo com barrinha vinho */
 .nav-item{border-radius:8px;padding:8px 10px;border-bottom:0;position:relative}
 .nav-item:hover{background:var(--surface)}
 .nav-item.active{background:var(--surface2);color:var(--text)}
 .nav-item.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:linear-gradient(var(--accent-2),var(--accent))}
 /* Botão principal com degradê vinho */
-.btn.primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent;box-shadow:0 8px 22px rgba(122,15,27,.35)}
+.btn.primary{background:linear-gradient(135deg,var(--accent-2),var(--accent));border-color:transparent;box-shadow:0 8px 22px rgba(255,255,255,.35)}
 .btn.primary:hover{filter:brightness(1.12)}
 /* Cards: renderização inteligente (leveza) + visual */
 .game-card{content-visibility:auto;contain-intrinsic-size:auto 300px;border-radius:14px;overflow:hidden}
 .card-cover{margin:-16px -16px 12px}
 .card-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(5,6,9,.55));pointer-events:none}
-.game-card:hover{box-shadow:0 18px 40px rgba(0,0,0,.42),0 0 0 1px rgba(200,16,46,.18)}
-.open-btn{background:linear-gradient(135deg,rgba(200,16,46,.16),rgba(122,15,27,.16));border-color:rgba(200,16,46,.4)}
+.game-card:hover{box-shadow:0 18px 40px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.18)}
+.open-btn{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.16));border-color:rgba(255,255,255,.4)}
 /* Hero mais elegante */
 .hero h1{letter-spacing:.01em}
-.hero h1 em{background:linear-gradient(90deg,var(--accent-2),#ff5b6a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero h1 em{background:linear-gradient(90deg,var(--accent-2),#FFFFFF);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero-slide{border-radius:14px}
 /* Chips de ordenação e selects */
 select{border-radius:99px;padding:8px 12px}
 /* Scrollbar fina vinho */
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-track{background:var(--bg2)}
-::-webkit-scrollbar-thumb{background:#3a2126;border-radius:99px;border:2px solid var(--bg2)}
+::-webkit-scrollbar-thumb{background:#3A3A3A;border-radius:99px;border:2px solid var(--bg2)}
 ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
-html{scrollbar-width:thin;scrollbar-color:#3a2126 var(--bg2)}
+html{scrollbar-width:thin;scrollbar-color:#3A3A3A var(--bg2)}
 /* Modais e drawer com sombra mais profunda */
-.modal-box{box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 0 1px rgba(200,16,46,.07)}
+.modal-box{box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.07)}
 #chat-drawer{box-shadow:-24px 0 60px rgba(0,0,0,.5)}
 /* Rodapé com divisória em degradê */
-footer{border-top:0;background:linear-gradient(180deg,transparent,rgba(122,15,27,.06))}
-footer::before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(200,16,46,.5),transparent);margin:-26px -20px 22px}
+footer{border-top:0;background:linear-gradient(180deg,transparent,rgba(255,255,255,.06))}
+footer::before{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);margin:-26px -20px 22px}
 
 /* ===== Estudos: quiz + ferramentas ===== */
 .gate-panel{background:#fff;border:1px solid #E7E2D6;border-radius:14px;padding:20px}
@@ -342,10 +342,10 @@ footer::before{content:"";display:block;height:1px;background:linear-gradient(90
 .gate-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
 .gate-row label{font-family:var(--font);font-size:.85rem;color:#4A4F5C}
 #gate select,#gate input[type=number]{font-family:var(--font);font-size:.9rem;padding:9px 11px;border:1px solid #D9D2C2;border-radius:99px;background:#fff;color:#1E2230}
-.gate-btn{font-family:var(--font);font-weight:700;font-size:.88rem;padding:9px 16px;border-radius:99px;border:1px solid #7A0F1B;background:#7A0F1B;color:#fff;cursor:pointer}
-.gate-btn:hover{background:#96182a}
-.gate-btn.ghost{background:#fff;color:#7A0F1B}
-.gate-btn.ghost:hover{background:#FBF0F1}
+.gate-btn{font-family:var(--font);font-weight:700;font-size:.88rem;padding:9px 16px;border-radius:99px;border:1px solid #191919;background:#191919;color:#fff;cursor:pointer}
+.gate-btn:hover{background:#000000}
+.gate-btn.ghost{background:#fff;color:#191919}
+.gate-btn.ghost:hover{background:#F2F2F2}
 .gate-score,.gate-muted{font-family:var(--font);font-size:.8rem;color:#8A8578}
 .gate-result{margin-top:14px;background:#F3F8F0;border:1px solid #CFE3C4;border-radius:10px;padding:13px 15px;line-height:1.6}
 .gq-q{border-top:1px solid #EFEAE0;padding:15px 0}
@@ -353,7 +353,7 @@ footer::before{content:"";display:block;height:1px;background:linear-gradient(90
 .gq-q h3{font-size:1rem;margin:0 0 10px}
 .gq-opts{display:grid;gap:8px}
 .gq-opts button{font-family:var(--font);text-align:left;padding:10px 13px;border:1px solid #D9D2C2;border-radius:10px;background:#FDFCFA;cursor:pointer;font-size:.92rem;color:#1E2230}
-.gq-opts button:hover:not(:disabled){border-color:#7A0F1B;background:#FBF0F1}
+.gq-opts button:hover:not(:disabled){border-color:#191919;background:#F2F2F2}
 .gq-opts button.ok{background:#EAF5E4;border-color:#5B8C3E;font-weight:700}
 .gq-opts button.bad{background:#FBEAEA;border-color:#B03A2E}
 .gq-opts button:disabled{cursor:default;opacity:.92}
@@ -362,9 +362,34 @@ footer::before{content:"";display:block;height:1px;background:linear-gradient(90
 #gt-notes{width:100%;font-family:var(--font);font-size:.92rem;line-height:1.6;padding:11px;border:1px solid #D9D2C2;border-radius:10px;resize:vertical;background:#FDFCFA;color:#1E2230;box-sizing:border-box}
 .gate-checks{display:grid;gap:8px;margin:10px 0}
 .gate-checks label{font-family:var(--font);font-size:.9rem;display:flex;gap:9px;align-items:center;cursor:pointer}
-.gate-checks input{accent-color:#7A0F1B;width:17px;height:17px}
+.gate-checks input{accent-color:#191919;width:17px;height:17px}
 .gate-bar{height:9px;background:#EFEAE0;border-radius:99px;overflow:hidden;margin:10px 0}
-.gate-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C8102E,#7A0F1B);transition:width .35s}
+.gate-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#E8E8E8,#191919);transition:width .35s}
 .gate-essay{line-height:1.65;color:#333947;min-height:3.2em}
 .gate-mult{font-size:1.35rem;font-weight:700}
 #gt-mult-a{width:110px}
+
+/* ===== Monocromo minimalista (preto & branco) ===== */
+.btn.primary,.lb-tab.active,.chat-tab.active{color:#0B0D10}
+#chat-badge{color:#0B0D10}
+.shared-card{color:#0B0D10}
+.open-btn:hover{color:#0B0D10}
+.hero h1 em{background:linear-gradient(90deg,#FFFFFF,#9AA3AD);-webkit-background-clip:text;background-clip:text;color:transparent}
+.portal-card,.credit-card{border-top:2px solid #6E6E6E}
+body{background:
+  radial-gradient(1000px 520px at 18% -6%,rgba(255,255,255,.07),transparent 60%),
+  radial-gradient(900px 560px at 88% 108%,rgba(255,255,255,.05),transparent 62%),
+  var(--bg)}
+::-webkit-scrollbar-thumb{background:#3A3A3A}
+html{scrollbar-color:#3A3A3A var(--bg2)}
+/* Página de estudos em preto e branco */
+.gate-tag,.gate-hero h1 em,.gate-ico{color:#111}
+.gate-nav a:hover{color:#000}
+.gate-btn{background:#111;border-color:#111}
+.gate-btn:hover{background:#000;border-color:#000}
+.gate-btn.ghost{background:#fff;color:#111;border-color:#111}
+.gate-btn.ghost:hover{background:#F2F2F2}
+.gate-bar i{background:#111}
+.gate-checks input{accent-color:#111}
+.gq-opts button:hover:not(:disabled){border-color:#111;background:#F2F2F2}
+.gate-quiz{border-left-color:#111}

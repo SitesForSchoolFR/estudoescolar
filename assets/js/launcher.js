@@ -242,9 +242,9 @@
   body.mobile #study-mask{display:none!important}
   body.mobile .spin{animation:none!important}
   .kb{min-width:52px;height:52px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(18,22,28,.8);color:#fff;font-weight:700;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
-  .kb.on{background:#C8102E;border-color:#C8102E}
+  .kb.on{background:#F5F5F7;border-color:#fff;color:#111}
   #kb-hint{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(5,6,9,.88);color:#EDEFF2;padding:6px 12px;border-radius:8px;font-size:12px;z-index:41;display:none}
-  #hud-mobile.on{background:#7A0F1B;color:#fff;border-color:#C8102E}
+  #hud-mobile.on{background:#F5F5F7;color:#111;border-color:#fff}
 </style>
 </head>
 <body>
