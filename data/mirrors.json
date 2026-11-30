@@ -36,6 +36,41 @@
  },
  "portals": [
   {
+   "id": "portal-bull33",
+   "name": "Bull33 Cloud (superbull)",
+   "badge": "Loader cloud hospedado no EE",
+   "color": "#888888",
+   "description": "Hub de jogos cloud via loader Bull33 (APStudy): o loader roda hospedado aqui no Estudo Escolar e descobre os backends (homes) vivos sozinho via Service Worker + WISP. Se um backend cair, ele tenta o próximo.",
+   "credit": "opiumbest (bull33) — loader público",
+   "mirrors": [
+    {
+     "label": "Bull33 hospedado no EE (HTML)",
+     "url": "https://sitesforschoolfr.github.io/estudoescolar/bull33/index.html",
+     "type": "iframe"
+    },
+    {
+     "label": "Bull33 hospedado no EE (SVG)",
+     "url": "https://sitesforschoolfr.github.io/estudoescolar/bull33/index.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Original S3 (SVG)",
+     "url": "https://superbull.s3.us-east-1.amazonaws.com/index.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Original S3 (HTML)",
+     "url": "https://s3.amazonaws.com/superbull/index.html",
+     "type": "iframe"
+    },
+    {
+     "label": "Original S3 us-east-1 (HTML)",
+     "url": "https://s3.us-east-1.amazonaws.com/superbull/index.html",
+     "type": "iframe"
+    }
+   ]
+  },
+  {
    "id": "portal-duckmath",
    "name": "DuckMath",
    "badge": "Portal Oficial + Mirrors SVG",
@@ -1132,6 +1167,14 @@
   }
  ],
  "credits": [
+  {
+   "name": "Bull33 / superbull (opiumbest)",
+   "role": "Loader cloud de jogos (APStudy) — Service Worker + WISP, homes dinâmicos",
+   "authors": "opiumbest e contribuidores do projeto bull33",
+   "countLabel": "Loader hospedado no EE em /bull33/ + 3 mirrors S3 originais",
+   "color": "#888888",
+   "url": "https://github.com/opiumbest/bull33"
+  },
   {
    "name": "Mantle / Mineral (dobberr)",
    "role": "Minecraft Java no navegador (WebGPU), FPS Basalt, Vent e o Mantle Menu",
