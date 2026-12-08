@@ -3,11 +3,16 @@
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEFAULTS={theme:'neon',accent:'#F5F5F7',accent2:'#FFFFFF',bgMode:'static',focus:false,bgSpeed:1,bgDensity:1,ripples:true,bgImage:'',cursor:'neon',cursorTrail:true,cursorScale:1,sound:true,volume:.6,cdn:0,hud:true,density:'normal',tilt:true,sort:'popular'};
+const DEFAULTS={theme:'neon',accent:'#F5F5F7',accent2:'#FFFFFF',bgMode:'static',focus:false,bgSpeed:1,bgDensity:1,ripples:true,bgImage:'',cursor:'neon',cursorTrail:true,cursorScale:1,sound:true,volume:.6,cdn:0,hud:true,density:'normal',tilt:true,sort:'popular',lite:false};
 let settings={...DEFAULTS}; try{Object.assign(settings,JSON.parse(localStorage.getItem('ee_settings_v1')||'{}'))}catch(e){}
 if(settings.accent==='#6366f1'&&settings.accent2==='#22d3ee'){settings.accent=DEFAULTS.accent;settings.accent2=DEFAULTS.accent2} // redesign migration (cores padrão antigas)
 if(settings.accent==='#7A0F1B'||settings.accent==='#191919'){settings.accent=DEFAULTS.accent;settings.accent2=DEFAULTS.accent2} // migração monocromo
-let games=[],mirrors=null,collection='todos',query='',shown=60,currentGame=null,lbSort='xp';
+let games=[],mirrors=null,collection='todos',query='',shown=30,currentGame=null,lbSort='xp';
+/* ULTRA otimização: hardware fraco entra em modo leve sozinho */
+const AUTO_LITE=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||!!(navigator.connection&&navigator.connection.saveData);
+window.__LITE=AUTO_LITE||!!settings.lite;
+if(window.__LITE)document.documentElement.classList.add('lite');
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('tab-hidden',document.hidden));
 const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
  {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'tnf',icon:'',label:'Talvez Não Funcionando'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror · Conteúdo Intenso'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
@@ -31,7 +36,7 @@ function applySettings(){
  // sync controls
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v}; const chk=(id,v)=>{const e=document.getElementById(id);if(e)e.checked=!!v};
  set('set-theme',settings.theme);set('set-accent',settings.accent);set('set-accent2',settings.accent2);set('set-bg',settings.bgMode);set('set-bg-speed',settings.bgSpeed);set('set-bg-density',settings.bgDensity);set('set-bg-image',settings.bgImage);set('set-cursor',settings.cursor);set('set-cursor-scale',settings.cursorScale);set('set-volume',settings.volume);set('set-cdn',settings.cdn);
- chk('set-ripples',settings.ripples);chk('set-cursor-trail',settings.cursorTrail);chk('set-sound',settings.sound);chk('set-hud',settings.hud);chk('set-tilt',settings.tilt);set('set-density',settings.density);
+ chk('set-ripples',settings.ripples);chk('set-cursor-trail',settings.cursorTrail);chk('set-sound',settings.sound);chk('set-hud',settings.hud);chk('set-tilt',settings.tilt);chk('set-lite',settings.lite);set('set-density',settings.density);
 }
 function filtered(){
  let list=games.filter(g=>collection==='tnf'?!!g.x:!g.x); // TNF: só na própria aba
@@ -74,7 +79,7 @@ function renderPortals(){
  if(!mirrors)return;
  $('#portals-grid').innerHTML=mirrors.portals.map(p=>`<article class="portal-card" style="--portal:${p.color}"><h3>${esc(p.name)}</h3><span class="badge">${esc(p.badge)}</span><p>${esc(p.description)}</p><small>Crédito: ${esc(p.credit)}</small><div class="portal-actions"><button class="btn primary" data-portal="${p.id}">▶ Abrir em about:blank</button><select data-portal-mirror="${p.id}">${p.mirrors.map((m,i)=>`<option value="${i}">${esc(m.label)}</option>`).join('')}</select></div></article>`).join('');
 }
-function attachTilt(){if(!settings.tilt)return;$$('.game-card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${(e.clientX-r.left)/r.width*6-3}deg) rotateX(${3-(e.clientY-r.top)/r.height*6}deg)`};c.onmouseleave=()=>c.style.transform=''})}
+function attachTilt(){if(!settings.tilt||window.__LITE)return;$$('.game-card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${(e.clientX-r.left)/r.width*6-3}deg) rotateX(${3-(e.clientY-r.top)/r.height*6}deg)`};c.onmouseleave=()=>c.style.transform=''})}
 function renderHero(){
  const f=games.filter(g=>g.f===1&&!g.x).sort((a,b)=>b.p-a.p).slice(0,8);
  $('#hero-track').innerHTML=f.map(g=>`<div class="hero-slide" data-hero="${g.id}" tabindex="0" role="button" aria-label="${esc(g.n)}">${coverHTML(g)}<div><h3>${esc(g.n)}</h3><p>${esc(g.d||'')}</p><span class="hero-open">Abrir</span></div></div>`).join('');
@@ -319,11 +324,13 @@ function renderCredits(){
 async function init(){
  ProfileStore.init();
  // engines need DOM
- BgEngine.init(); CursorEngine.init(); CloakManager.init();
- try{const [g,m]=await Promise.all([fetch('data/games.json').then(r=>r.json()),fetch('data/mirrors.json').then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
+ if(window.__LITE){try{BgEngine.configure({mode:'static',speed:0,density:0,clickRipples:false,customImage:''})}catch(e){}}
+ else {BgEngine.init(); CursorEngine.init();}
+ CloakManager.init();
+ try{const [g,m]=await Promise.all([fetch('data/games.json',{cache:'force-cache'}).then(r=>r.json()),fetch('data/mirrors.json',{cache:'force-cache'}).then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
  // Chat global preguiçoso: relays só conectam ao abrir o chat ou após 6s ocioso
  window.__lazySocial=()=>{ if(window.__socialReady)return; window.__socialReady=true; try{SocialHub.init()}catch(e){} };
- if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000);
+ if(!window.__LITE){ if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000); }
  applySettings(); renderNav(); renderHero(); render(); renderProfile(); renderCredits();
  // cdn select options
  $('#set-cdn').innerHTML=GameLauncher.getCdnProviders().map(p=>`<option value="${p.idx}">${p.host}</option>`).join(''); $('#set-cdn').value=settings.cdn;
@@ -337,7 +344,7 @@ async function init(){
 }
 function bind(){
  document.addEventListener('click',e=>{
-  const col=e.target.closest('[data-col]'); if(col){collection=col.dataset.col;shown=60;SoundFX.click();renderNav();render();window.scrollTo({top:0,behavior:'smooth'});return}
+  const col=e.target.closest('[data-col]'); if(col){collection=col.dataset.col;shown=30;SoundFX.click();renderNav();render();window.scrollTo({top:0,behavior:'smooth'});return}
   const openBtn=e.target.closest('[data-open]'); if(openBtn){e.stopPropagation();const g=games.find(x=>x.id===openBtn.dataset.open);if(g)launchChecked(g,0,()=>GameLauncher.launchGame(g));return}
   const fav=e.target.closest('[data-fav]'); if(fav){e.stopPropagation();const added=ProfileStore.toggleFavorite(fav.dataset.fav);fav.classList.toggle('active',added);toast(added?'Adicionado aos favoritos':'Removido dos Favoritos');return}
   const card=e.target.closest('.game-card'); if(card){const g=games.find(x=>x.id===card.dataset.id);if(g)openGame(g);return}
@@ -352,9 +359,9 @@ function bind(){
   if(e.target.classList.contains('modal'))e.target.hidden=true;
  });
  $('#games-grid').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.game-card');if(c){const g=games.find(x=>x.id===c.dataset.id);if(g)openGame(g)}}});
- $('#search-input').addEventListener('input',e=>{query=e.target.value;shown=60;render()});
+ let __searchT;$('#search-input').addEventListener('input',e=>{clearTimeout(__searchT);const v=e.target.value;__searchT=setTimeout(()=>{query=v;shown=30;render()},160)});
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
- $('#load-more').onclick=()=>{shown+=60;render()};
+ $('#load-more').onclick=()=>{shown+=30;render()};
  $('#study-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__toStudy)window.__toStudy();};
  $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
@@ -380,7 +387,7 @@ function bind(){
  // studio bindings
  const bindSet=(id,key,parse=v=>v,after)=>{const el=document.getElementById(id);if(el)el.addEventListener('input',()=>{settings[key]=parse(el.type==='checkbox'?el.checked:el.value);ProfileStore.recordCustomization();applySettings();BgEngine.refreshColors&&BgEngine.refreshColors()})};
  bindSet('set-theme','theme');bindSet('set-accent','accent');bindSet('set-accent2','accent2');bindSet('set-bg','bgMode');bindSet('set-bg-speed','bgSpeed',Number);bindSet('set-bg-density','bgDensity',Number);bindSet('set-bg-image','bgImage');bindSet('set-cursor','cursor');bindSet('set-cursor-scale','cursorScale',Number);bindSet('set-volume','volume',Number);bindSet('set-cdn','cdn',Number);
- bindSet('set-ripples','ripples');bindSet('set-cursor-trail','cursorTrail');bindSet('set-sound','sound');bindSet('set-hud','hud');bindSet('set-tilt','tilt');bindSet('set-density','density');
+ bindSet('set-ripples','ripples');bindSet('set-cursor-trail','cursorTrail');bindSet('set-sound','sound');bindSet('set-hud','hud');bindSet('set-tilt','tilt');bindSet('set-lite','lite',v=>{document.documentElement.classList.toggle('lite',!!v||AUTO_LITE);window.__LITE=!!v||AUTO_LITE;setTimeout(()=>toast(v?'Modo leve ligado — recarregue para efeito total':'Modo leve desligado — recarregue para efeito total'),50);return !!v});bindSet('set-density','density');
  $('#set-cloak').onchange=e=>{CloakManager.update({preset:e.target.value});ProfileStore.recordCustomization();toast('Camuflagem da aba aplicada 🎭','success')};
  $('#apply-cloak-custom').onclick=()=>{CloakManager.update({preset:'custom',customTitle:$('#cloak-title').value,customIcon:$('#cloak-icon').value});toast('Cloak personalizado aplicado!','success')};
  $('#apply-panic').onclick=()=>{CloakManager.update({panicKey:$('#panic-key').value||'F9',panicUrl:$('#panic-url').value});toast('Botão de pânico configurado!','success')};
