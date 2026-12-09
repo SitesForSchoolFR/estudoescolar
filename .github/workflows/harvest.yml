@@ -1,0 +1,19 @@
+name: harvest
+on: workflow_dispatch
+jobs:
+  h:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir -p out
+          bases="https://voya.mydreamworld.co.za https://voya.donadescuentos.cl https://voya.hciledcloud.com https://flvr.mydreamworld.co.za https://inter.mydreamworld.co.za https://rook.hciledcloud.com https://auro.hciledcloud.com https://utopia.mydreamworld.co.za https://solara.hciledcloud.com https://ttt.hciledcloud.com https://space.mydreamworld.co.za https://lunr.mydreamworld.co.za https://onyx.mydreamworld.co.za https://boba.mydreamworld.co.za https://shub.hciledcloud.com https://tt.hciledcloud.com https://strobeeri.mydreamworld.co.za https://doge.mydreamworld.co.za https://sumi.mydreamworld.co.za https://qasar.hciledcloud.com https://kite.mydreamworld.co.za"
+          i=0
+          for b in $bases; do
+            i=$((i+1))
+            code=$(curl -sL -o "out/$i.json" -w "%{http_code}" --max-time 25 "$b/games.json" || echo 000)
+            kind=$(head -c 1 "out/$i.json" 2>/dev/null)
+            echo "$b -> $code first=$kind size=$(stat -c%s out/$i.json 2>/dev/null || echo 0)" >> out/summary.txt
+          done
+          cat out/summary.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: harvest, path: out }
