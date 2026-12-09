@@ -26,7 +26,7 @@ function applySettings(){
  document.documentElement.style.setProperty('--accent-2',settings.accent2);
  SoundFX.configure({enabled:settings.sound,volume:settings.volume});
  BgEngine.configure({mode:settings.bgMode,speed:settings.bgSpeed,density:settings.bgDensity,clickRipples:settings.ripples,customImage:settings.bgImage});
- CursorEngine.configure({style:settings.cursor,trail:settings.cursorTrail,scale:settings.cursorScale});
+ CursorEngine.configure({style:settings.cursor,trail:settings.cursorTrail&&!window.__LITE,scale:settings.cursorScale});
  GameLauncher.configure({preferredCdnIdx:settings.cdn,hudEnabled:settings.hud});
  document.body.classList.toggle('compact',settings.density==='compact');
  document.body.classList.toggle('focus-mode',!!settings.focus);
@@ -324,7 +324,7 @@ function renderCredits(){
 async function init(){
  ProfileStore.init();
  // engines need DOM
- if(window.__LITE){try{BgEngine.configure({mode:'static',speed:0,density:0,clickRipples:false,customImage:''})}catch(e){}}
+ if(window.__LITE){try{BgEngine.configure({mode:'static',speed:0,density:0,clickRipples:false,customImage:''})}catch(e){} CursorEngine.init();}
  else {BgEngine.init(); CursorEngine.init();}
  CloakManager.init();
  try{const [g,m]=await Promise.all([fetch('data/games.json',{cache:'force-cache'}).then(r=>r.json()),fetch('data/mirrors.json',{cache:'force-cache'}).then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
