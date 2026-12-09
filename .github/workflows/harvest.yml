@@ -1,5 +1,5 @@
 name: harvest
-on: workflow_dispatch
+on: [workflow_dispatch, push]
 jobs:
   h:
     runs-on: ubuntu-latest
