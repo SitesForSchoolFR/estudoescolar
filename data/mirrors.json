@@ -1789,6 +1789,21 @@
      "type": "iframe"
     }
    ]
+  },
+  {
+   "id": "portal-eagle",
+   "name": "Eagle (loader SVG)",
+   "badge": "Hub cloud via SVG",
+   "color": "#888888",
+   "description": "Hub de jogos em loader SVG (1 arquivo só, estilo polyglot): os jogos são carregados dinamicamente de servidores remotos quando o hub abre — não existe lista fixa para importar.",
+   "credit": "Loader hospedado em eagleartsacademy.com (domínio de fachada escolar)",
+   "mirrors": [
+    {
+     "label": "Eagle logo.svg",
+     "url": "https://eagleartsacademy.com/logo.svg",
+     "type": "iframe"
+    }
+   ]
   }
  ],
  "credits": [
@@ -2084,6 +2099,14 @@
    "countLabel": "Portal com 9 mirrors adicionado",
    "color": "#888888",
    "url": "https://env-example.env.pm"
+  },
+  {
+   "name": "Eagle (loader SVG)",
+   "role": "Hub de jogos cloud em arquivo SVG único",
+   "authors": "Autor do loader (domínio eagleartsacademy.com)",
+   "countLabel": "Portal com 1 mirror adicionado",
+   "color": "#888888",
+   "url": "https://eagleartsacademy.com/logo.svg"
   }
  ]
 }
