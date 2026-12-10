@@ -424,3 +424,9 @@ html.lite .game-card:hover{transform:none;box-shadow:none}
 html.lite #bg-canvas{display:none}
 /* Aba escondida: pausa tudo */
 html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{animation-play-state:paused!important}
+
+/* Abas organizadas: grupos com respiro e contador em pílula */
+.nav-sep{margin:16px 0 6px}
+.nav-sep:first-child{margin-top:0}
+.nav-item span{background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:0 7px;line-height:1.5}
+.nav-item.active span{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
