@@ -382,6 +382,26 @@
      "label": "⭐ Mineral Direto · Surge Mirror",
      "url": "https://mineral.surge.sh/",
      "type": "iframe"
+    },
+    {
+     "label": "Mantle Launcher SVG v3.0 (R2)",
+     "url": "https://pub-a83c2e2eca084e1c9363042179f3f71b.r2.dev/logo.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "GetMantle — download oficial",
+     "url": "https://getmantle.pages.dev",
+     "type": "iframe"
+    },
+    {
+     "label": "Mantle.html (GitHub do autor)",
+     "url": "https://raw.githubusercontent.com/dobberr/mantle-menu/main/Mantle.html",
+     "type": "iframe"
+    },
+    {
+     "label": "Mantle SVG (GitHub do autor)",
+     "url": "https://raw.githubusercontent.com/dobberr/mantle-menu/refs/heads/main/DRAG-INTO-BROWSER.svg",
+     "type": "iframe"
     }
    ]
   },
