@@ -1,3 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" data-mxaxveoejec="1ad3063a711b160a0c60dc18938a2e2535acff844fdf705440781151959da6ae"><script>(function _bbbfcd1835f4(_721e24ae574c){/*!8d85df8323ab7d6efa7bd82d2d989c3887029e925c2795cd9e32eeb30ca9aba0fbdad652d1c700fddde9ad13*/
-;
-global

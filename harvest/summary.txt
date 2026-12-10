@@ -1,3 +1,0 @@
--rw-r--r-- 1 runner runner 1506947 Dec 10 20:20 harvest/logo.svg
-harvest/logo.svg: SVG Scalable Vector Graphics image, ASCII text, with very long lines (57399)
-0
