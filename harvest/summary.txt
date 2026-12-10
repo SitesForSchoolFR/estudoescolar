@@ -1,7 +1,0 @@
-logo.svg: 200 bytes=43112345
-harvest/logo.svg: SVG Scalable Vector Graphics image, ASCII text, with very long lines (65536), with no line terminators
-getmantle: 200 bytes=32551
-href="https://fonts.googleapis.com"
-href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
-href="https://fonts.gstatic.com"
-href="https://ssl.gstatic.com/docs/documents/images/kix-favicon-2023q4.ico"
