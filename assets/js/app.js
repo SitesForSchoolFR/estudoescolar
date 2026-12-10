@@ -85,7 +85,15 @@ function renderHero(){
  $('#hero-track').innerHTML=f.map(g=>`<div class="hero-slide" data-hero="${g.id}" tabindex="0" role="button" aria-label="${esc(g.n)}">${coverHTML(g)}<div><h3>${esc(g.n)}</h3><p>${esc(g.d||'')}</p><span class="hero-open">Abrir</span></div></div>`).join('');
 }
 function renderNav(){
- $('#collections-nav').innerHTML=COLLECTIONS.map(c=>`<button class="nav-item ${collection===c.id?'active':''}" data-col="${c.id}">${c.icon} ${c.label} <span>${countFor(c.id)}</span></button>`).join('')+`<div class="nav-sep">Fontes</div>`+Object.entries(SOURCES).map(([id,l])=>`<button class="nav-item ${collection===id?'active':''}" data-col="${id}">${l} <span>${games.filter(g=>g.s.includes(id)).length}</span></button>`).join('')+`<button class="nav-item ${collection==='portais'?'active':''}" data-col="portais">Portais & Mirrors <span>${mirrors?mirrors.portals.length:5}</span></button>`;
+ const item=(id,label,n)=>`<button class="nav-item ${collection===id?'active':''}" data-col="${id}">${label} <span>${n}</span></button>`;
+ const byCol=id=>{const c=COLLECTIONS.find(x=>x.id===id);return c?item(id,c.label,countFor(id)):''};
+ const fontesExcluidas=['night','driveu7','bikesense']; // já aparecem em Especiais
+ $('#collections-nav').innerHTML=
+  `<div class="nav-sep">Início</div>`+['todos','famosos','favoritos','recentes','joias'].map(byCol).join('')+
+  `<div class="nav-sep">Categorias</div>`+['acao','corrida-esportes','plataforma','estrategia','terror','ritmo','retro','multiplayer','mundos','ports'].map(byCol).join('')+
+  `<div class="nav-sep">Especiais</div>`+['night','driveu7','bikesense','tnf'].map(byCol).join('')+
+  `<div class="nav-sep">Fontes</div>`+Object.entries(SOURCES).filter(([id])=>!fontesExcluidas.includes(id)).map(([id,l])=>item(id,l,games.filter(g=>g.s.includes(id)).length)).join('')+
+  `<div class="nav-sep">Portais</div>`+item('portais','Portais & Mirrors',mirrors?mirrors.portals.length:0);
 }
 function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
 function openMobile(g,startIdx){
@@ -157,6 +165,7 @@ function openGame(g){
  const cands=GameLauncher.buildGameCandidates(g);
  $('#modal-mirrors').innerHTML=cands.map((c,i)=>`<option value="${i}">Servidor ${i+1}${c.type==='iframe'?' · web':' · app'}</option>`).join('');
  $('#modal-fav').textContent=ProfileStore.isFavorite(g.id)?'♥ Nos favoritos':'Adicionar aos favoritos';
+ $('#download-btn').textContent=(g.s||[]).includes('duckmath')?'Baixar código HTML (DuckMath)':'Baixar HTML';
 }
 function renderProfile(){
  const p=ProfileStore.get(),lvl=ProfileStore.getLevel();
@@ -372,7 +381,7 @@ function bind(){
  $('#intense-yes').onclick=()=>{sessionStorage.setItem('ee_intense_ok','1');$('#intense-modal').hidden=true;const p=__pendingLaunch;__pendingLaunch=null;if(p)p.opener()};
  $('#intense-no').onclick=()=>{$('#intense-modal').hidden=true;__pendingLaunch=null};
  $('#modal-fav').onclick=()=>{if(!currentGame)return;ProfileStore.toggleFavorite(currentGame.id);$('#modal-fav').textContent=ProfileStore.isFavorite(currentGame.id)?'♥ Nos favoritos':'Adicionar aos favoritos';render()};
- $('#download-btn').onclick=()=>currentGame&&GameLauncher.downloadGameOffline(currentGame);
+ $('#download-btn').onclick=()=>{if(!currentGame)return; if((currentGame.s||[]).includes('duckmath'))GameLauncher.downloadGameCode(currentGame); else GameLauncher.downloadGameOffline(currentGame)};
  $('#share-btn').onclick=async()=>{if(!currentGame)return;if(!ProfileStore.hasName()){toast('Defina um nome no perfil para compartilhar no Chat Global','warn');openModal('profile-modal');return}const r=await SocialHub.sendChatMessage(`Recomendo ${currentGame.n}!`,{id:currentGame.id,name:currentGame.n});toast(r.ok?'Compartilhado no Chat Global!':'Erro ao compartilhar',r.ok?'success':'warn')};
  $('#save-profile').onclick=()=>{ProfileStore.setProfile({name:$('#profile-name').value,title:$('#profile-title').value});toast('Perfil salvo! Ranking e chat global liberados','success');renderProfile();renderLeaderboard()};
  $('#export-btn').onclick=()=>{const blob=new Blob([ProfileStore.exportBackup()],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estudo-escolar-backup.json';a.click()};

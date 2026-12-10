@@ -716,6 +716,42 @@
     launchRawOption(options) {
       return openInAboutBlank(options);
     },
+    async downloadGameCode(game) {
+      const candidates = buildGameCandidates(game);
+      if (!candidates.length) { if (global.UI) global.UI.toast('Sem servidor disponível para baixar.', 'warn'); return; }
+      if (global.UI) global.UI.toast(`Baixando código de ${game.n}...`, 'info');
+      const fname = `${(game.n || 'jogo').replace(/[^a-z0-9-_ ]/gi, '').trim() || 'jogo'} (codigo).html`;
+      const save = (text) => {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      for (const c of candidates.slice(0, 6)) {
+        try {
+          const r = await fetch(c.url);
+          if (!r.ok) continue;
+          let html = await r.text();
+          if (!html || html.length < 30) continue;
+          const folder = c.url.substring(0, c.url.lastIndexOf('/') + 1);
+          const m = html.match(/<base\b[^>]*\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s">]+))[^>]*>/i);
+          const decl = m ? (m[1] ?? m[2] ?? m[3]) : '';
+          let baseHref = folder;
+          if (decl) { try { baseHref = new URL(decl, folder).href; } catch (_) {} }
+          const tag = `<base href="${baseHref}">`;
+          html = /<base\b[^>]*>/i.test(html) ? html.replace(/<base\b[^>]*>/i, tag) : html.replace(/<head[^>]*>/i, x => x + tag);
+          if (!/<head[^>]*>/i.test(html) && !/<base\b/i.test(html)) html = tag + html;
+          save(html);
+          if (global.UI) global.UI.toast('Código HTML baixado! Abra o arquivo em qualquer navegador.', 'success');
+          return;
+        } catch (_) { /* tenta o próximo servidor */ }
+      }
+      // Fallback: arquivo que abre o jogo via iframe (quando o servidor bloqueia leitura do código)
+      save(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${game.n}</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="${candidates[0].url}" allowfullscreen allow="fullscreen;gamepad;autoplay"></iframe></body></html>`);
+      if (global.UI) global.UI.toast('O servidor bloqueou a leitura do código — baixei um arquivo que abre o jogo.', 'info');
+    },
     downloadGameOffline
   };
 })(window);
