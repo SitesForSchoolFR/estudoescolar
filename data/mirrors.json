@@ -1824,6 +1824,26 @@
      "type": "iframe"
     }
    ]
+  },
+  {
+   "id": "portal-ugs",
+   "name": "UGS SingleFiles (Mustard)",
+   "badge": "Hub em arquivo único",
+   "color": "#888888",
+   "description": "Hub UGS em arquivo único: o mustard.svg (2 KB) carrega o hub completo (AASINGLEFILE) do jsDelivr. Os jogos são servidos dinamicamente pelo hub.",
+   "credit": "Pacote npm ugs-singlefiles / mcgee1717 (UGS)",
+   "mirrors": [
+    {
+     "label": "Mustard SVG (npm)",
+     "url": "https://cdn.jsdelivr.net/npm/ugs-singlefiles@1.0.6/mustard.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Hub completo AASINGLEFILE",
+     "url": "https://cdn.jsdelivr.net/gh/mcgee1717/994894838923761723@main/AASINGLEFILE.html",
+     "type": "iframe"
+    }
+   ]
   }
  ],
  "credits": [
@@ -2127,6 +2147,14 @@
    "countLabel": "Portal com 1 mirror adicionado",
    "color": "#888888",
    "url": "https://eagleartsacademy.com/logo.svg"
+  },
+  {
+   "name": "UGS SingleFiles",
+   "role": "Hub de jogos em arquivo único (pacote npm + jsDelivr)",
+   "authors": "mcgee1717 e comunidade UGS",
+   "countLabel": "Portal com 2 mirrors adicionado",
+   "color": "#888888",
+   "url": "https://cdn.jsdelivr.net/npm/ugs-singlefiles@1.0.6/mustard.svg"
   }
  ]
 }
