@@ -67,6 +67,31 @@
      "label": "Original S3 us-east-1 (HTML)",
      "url": "https://s3.us-east-1.amazonaws.com/superbull/index.html",
      "type": "iframe"
+    },
+    {
+     "label": "Bull33 SVG oficial (jsDelivr)",
+     "url": "https://cdn.jsdelivr.net/gh/opiumbest/bull33@main/icon.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Bull33 SVG (Statically)",
+     "url": "https://cdn.statically.io/gh/OpiumBest/bull33@main/icon.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Bull33 SVG (esm.sh)",
+     "url": "https://esm.sh/gh/OpiumBest/bull33/icon.svg?raw",
+     "type": "iframe"
+    },
+    {
+     "label": "OpiumBull S3 study",
+     "url": "https://s3.amazonaws.com/opiumbull/study",
+     "type": "iframe"
+    },
+    {
+     "label": "OpiumBull S3 (virtual-hosted)",
+     "url": "https://opiumbull.s3.amazonaws.com/study",
+     "type": "iframe"
     }
    ]
   },
@@ -1464,6 +1489,61 @@
     {
      "label": "storage.googleapis.com",
      "url": "https://storage.googleapis.com/gclassroom/study.html"
+    },
+    {
+     "label": "Opium oficial",
+     "url": "https://opium.best/",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium S3 study",
+     "url": "https://s3.amazonaws.com/opiumbest/study",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium SVG (jsDelivr)",
+     "url": "https://cdn.jsdelivr.net/gh/OpiumBest/svg@main/icon.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium S3 (virtual-hosted)",
+     "url": "https://opiumbest.s3.amazonaws.com/study",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium GCS study",
+     "url": "https://storage.googleapis.com/opiumbest/study.html",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium GCS (virtual-hosted)",
+     "url": "https://opiumbest.storage.googleapis.com/study.html",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium SVG (Statically)",
+     "url": "https://cdn.statically.io/gh/OpiumBest/svg@main/icon.svg",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium GitHub Pages",
+     "url": "https://opiumbest.github.io/",
+     "type": "iframe"
+    },
+    {
+     "label": "Opium SVG (esm.sh)",
+     "url": "https://esm.sh/gh/OpiumBest/svg/icon.svg?raw",
+     "type": "iframe"
+    },
+    {
+     "label": "CleverLearning S3 (sem marca)",
+     "url": "https://cleverlearning.s3.amazonaws.com/study",
+     "type": "iframe"
+    },
+    {
+     "label": "GClassroom GCS (sem marca)",
+     "url": "https://gclassroom.storage.googleapis.com/study.html",
+     "type": "iframe"
     }
    ]
   },
