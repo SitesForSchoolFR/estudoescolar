@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Snake (offline)</title>
+<style>body{margin:0;background:#0B0D10;color:#EDEFF2;font-family:system-ui;text-align:center}canvas{background:#12161C;border:1px solid #2A323C;margin-top:10px}button{background:#F5F5F7;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}</style></head>
+<body><h3>🐍 Snake — setas ou WASD</h3><div>Pontos: <span id="p">0</span></div>
+<canvas id="c" width="320" height="320"></canvas><br><button onclick="init()">Reiniciar</button>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d'),N=16,S=20;let sn,fd,dx,dy,pt,tm;
+function rnd(){return[Math.floor(Math.random()*N),Math.floor(Math.random()*N)]}
+function init(){sn=[[8,8]];fd=rnd();dx=1;dy=0;pt=0;document.getElementById('p').textContent=0;clearInterval(tm);tm=setInterval(tick,110)}
+function tick(){let h=[sn[0][0]+dx,sn[0][1]+dy];
+ if(h[0]<0||h[1]<0||h[0]>=N||h[1]>=N||sn.some(s=>s[0]==h[0]&&s[1]==h[1])){clearInterval(tm);x.fillStyle='#EDEFF2';x.font='20px system-ui';x.fillText('Fim de jogo! Pontos: '+pt,52,160);return}
+ sn.unshift(h);
+ if(h[0]==fd[0]&&h[1]==fd[1]){pt++;document.getElementById('p').textContent=pt;fd=rnd()}else sn.pop();
+ x.clearRect(0,0,320,320);x.fillStyle='#F5F5F7';x.fillRect(fd[0]*S+2,fd[1]*S+2,S-4,S-4);
+ x.fillStyle='#9AA3AD';sn.forEach(s=>x.fillRect(s[0]*S+1,s[1]*S+1,S-2,S-2));}
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if((k=='arrowup'||k=='w')&&dy!=1){dx=0;dy=-1} if((k=='arrowdown'||k=='s')&&dy!=-1){dx=0;dy=1}
+ if((k=='arrowleft'||k=='a')&&dx!=1){dx=-1;dy=0} if((k=='arrowright'||k=='d')&&dx!=-1){dx=1;dy=0}});
+init();
+</script></body></html>
