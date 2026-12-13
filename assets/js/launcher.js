@@ -716,19 +716,9 @@
     launchRawOption(options) {
       return openInAboutBlank(options);
     },
-    async downloadGameCode(game) {
+    async fetchGameCode(game) {
       const candidates = buildGameCandidates(game);
-      if (!candidates.length) { if (global.UI) global.UI.toast('Sem servidor disponível para baixar.', 'warn'); return; }
-      if (global.UI) global.UI.toast(`Baixando código de ${game.n}...`, 'info');
-      const fname = `${(game.n || 'jogo').replace(/[^a-z0-9-_ ]/gi, '').trim() || 'jogo'} (codigo).html`;
-      const save = (text) => {
-        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = fname;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-      };
+      if (!candidates.length) return null;
       for (const c of candidates.slice(0, 6)) {
         try {
           const r = await fetch(c.url);
@@ -743,14 +733,40 @@
           const tag = `<base href="${baseHref}">`;
           html = /<base\b[^>]*>/i.test(html) ? html.replace(/<base\b[^>]*>/i, tag) : html.replace(/<head[^>]*>/i, x => x + tag);
           if (!/<head[^>]*>/i.test(html) && !/<base\b/i.test(html)) html = tag + html;
-          save(html);
-          if (global.UI) global.UI.toast('Código HTML baixado! Abra o arquivo em qualquer navegador.', 'success');
-          return;
+          return { html, direct: true };
         } catch (_) { /* tenta o próximo servidor */ }
       }
-      // Fallback: arquivo que abre o jogo via iframe (quando o servidor bloqueia leitura do código)
-      save(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${game.n}</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="${candidates[0].url}" allowfullscreen allow="fullscreen;gamepad;autoplay"></iframe></body></html>`);
-      if (global.UI) global.UI.toast('O servidor bloqueou a leitura do código — baixei um arquivo que abre o jogo.', 'info');
+      return { html: `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${game.n}</title><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style></head><body><iframe src="${candidates[0].url}" allowfullscreen allow="fullscreen;gamepad;autoplay"></iframe></body></html>`, direct: false };
+    },
+    async copyGameCode(game) {
+      if (global.UI) global.UI.toast(`Copiando código de ${game.n}...`, 'info');
+      const got = await this.fetchGameCode(game);
+      if (!got) { if (global.UI) global.UI.toast('Sem servidor disponível para copiar.', 'warn'); return; }
+      try { await navigator.clipboard.writeText(got.html); }
+      catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = got.html; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        ta.remove();
+      }
+      if (global.UI) global.UI.toast(got.direct ? 'Código HTML copiado! Cole no Bloco de Notas ou na sua IDE.' : 'O servidor bloqueou a leitura do código — copiei um código que abre o jogo.', 'success');
+    },
+    async downloadGameCode(game) {
+      const candidates = buildGameCandidates(game);
+      if (!candidates.length) { if (global.UI) global.UI.toast('Sem servidor disponível para baixar.', 'warn'); return; }
+      if (global.UI) global.UI.toast(`Baixando código de ${game.n}...`, 'info');
+      const fname = `${(game.n || 'jogo').replace(/[^a-z0-9-_ ]/gi, '').trim() || 'jogo'} (codigo).html`;
+      const save = (text) => {
+        const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = fname;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      };
+      const got = await this.fetchGameCode(game);
+      if (got) { save(got.html); if (global.UI) global.UI.toast(got.direct ? 'Código HTML baixado! Abra o arquivo em qualquer navegador.' : 'O servidor bloqueou a leitura do código — baixei um arquivo que abre o jogo.', got.direct ? 'success' : 'info'); }
     },
     downloadGameOffline
   };
