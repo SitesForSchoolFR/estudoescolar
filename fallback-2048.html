@@ -1,0 +1,22 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>2048 (offline)</title>
+<style>body{margin:0;background:#0B0D10;color:#EDEFF2;font-family:system-ui;text-align:center}#g{display:grid;grid-template-columns:repeat(4,64px);gap:6px;justify-content:center;margin:12px auto}.t{width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#171C24;border:1px solid #2A323C;border-radius:8px;font-weight:800;font-size:1.05rem}.v{background:#F5F5F7;color:#0B0D10}button{background:#F5F5F7;border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}</style></head>
+<body><h3>🔢 2048 — setas do teclado</h3><div>Pontos: <span id="p">0</span></div>
+<div id="g"></div><button onclick="init()">Novo jogo</button>
+<script>
+let b,pt;
+function init(){b=Array(16).fill(0);pt=0;add();add();draw()}
+function add(){const e=b.map((v,i)=>v?null:i).filter(v=>v!==null);if(e.length)b[e[Math.floor(Math.random()*e.length)]]=Math.random()<.9?2:4}
+function draw(){document.getElementById('p').textContent=pt;
+ document.getElementById('g').innerHTML=b.map(v=>`<div class="t ${v?'v':''}">${v||''}</div>`).join('')}
+function slide(row){row=row.filter(v=>v);for(let i=0;i<row.length-1;i++)if(row[i]==row[i+1]){row[i]*=2;pt+=row[i];row.splice(i+1,1)}
+ while(row.length<4)row.push(0);return row}
+function move(dx,dy){let nb=b.slice(),changed=false;
+ for(let i=0;i<4;i++){let line=[];
+  for(let j=0;j<4;j++)line.push(dx?b[i*4+j]:b[j*4+i]);
+  if(dx<0||dy<0)line.reverse();line=slide(line);if(dx<0||dy<0)line.reverse();
+  for(let j=0;j<4;j++){const idx=dx?i*4+j:j*4+i;if(nb[idx]!=line[j])changed=true;nb[idx]=line[j]}}
+ if(changed){b=nb;add();draw()}}
+addEventListener('keydown',e=>{if(e.key=='ArrowLeft')move(-1,0);if(e.key=='ArrowRight')move(1,0);
+ if(e.key=='ArrowUp')move(0,-1);if(e.key=='ArrowDown')move(0,1);if(e.key.startsWith('Arrow'))e.preventDefault()});
+init();
+</script></body></html>

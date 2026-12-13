@@ -1,0 +1,17 @@
+name: harvest
+on: [workflow_dispatch, push]
+jobs:
+  h:
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p harvest
+          curl -sL --max-time 60 "https://220ffa9c.edu-4gv.pages.dev/Linklet/PremiumHub-001.svg" -o harvest/linklet.svg -w "%{http_code}\n" > harvest/code.txt || echo 000 > harvest/code.txt
+          { echo "http=$(cat harvest/code.txt) bytes=$(stat -c%s harvest/linklet.svg 2>/dev/null || echo 0)"; head -c 400 harvest/linklet.svg; echo; echo "--- URLs http no arquivo:"; grep -oaE 'https?://[^"'\'' )]+' harvest/linklet.svg | sort -u | head -25; echo "--- nomes:"; grep -oaE '"name":"[^"]{1,50}"' harvest/linklet.svg | head -10; } > harvest/summary.txt
+          cat harvest/summary.txt
+          git config user.email "actions@github.com"; git config user.name "harvest"
+          git add harvest
+          git commit -m "temp: harvest linklet [skip ci]" || exit 0
+          git push origin HEAD:arena/78e1b843-estudoescolar

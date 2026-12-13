@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloud Gaming — Estudo Escolar</title>
+<meta name="description" content="Catálogo completo de jogos cloud e HTML5: Godly OS, Lumin, UGS, Nebula e mais.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="games.css">
+</head>
+<body>
+<header class="g-top">
+  <a class="g-back" href="./">← Voltar ao Estudo Escolar</a>
+  <h1>Cloud Gaming</h1>
+  <span id="g-count" class="g-count">carregando…</span>
+</header>
+
+<div class="g-tools">
+  <input id="g-search" type="search" placeholder="Buscar entre todos os jogos…" autocomplete="off" aria-label="Buscar jogo">
+  <select id="g-source" aria-label="Fonte"><option value="">Todas as fontes</option></select>
+  <span id="g-status" role="status">Iniciando…</span>
+</div>
+
+<section class="g-sec">
+  <h2>☁️ CloudMoon — jogos cloud (WebRTC)</h2>
+  <div id="cloud-grid" class="g-grid"></div>
+</section>
+
+<section class="g-sec">
+  <h2>📦 Offline — sempre funcionam</h2>
+  <div id="offline-grid" class="g-grid"></div>
+</section>
+
+<section class="g-sec">
+  <h2>🎮 Catálogo completo (Godly OS + Lumin)</h2>
+  <div id="g-grid" class="g-grid"></div>
+  <div id="g-sentinel" class="g-sentinel">…</div>
+</section>
+
+<div id="player" hidden>
+  <div class="p-bar">
+    <strong id="p-title">Jogo</strong>
+    <span id="p-status">Connecting…</span>
+    <button id="p-newtab" type="button">Abrir em nova aba</button>
+    <button id="p-close" type="button">✕ Fechar</button>
+  </div>
+  <iframe id="p-frame" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" allow="fullscreen;gamepad;autoplay" allowfullscreen title="Jogo"></iframe>
+</div>
+
+<script src="games.js"></script>
+</body>
+</html>
