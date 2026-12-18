@@ -16,7 +16,7 @@ document.addEventListener('visibilitychange',()=>document.documentElement.classL
 const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
  {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'tnf',icon:'',label:'Talvez Não Funcionando'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror · Conteúdo Intenso'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
-const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser',cloud:'Cloud via Proxy EE',voya:'Voya',honeycomb:'Honeycomb UBG',eagle:'Eagle (SVG)',ugs:'UGS SingleFiles'};
+const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser',cloud:'Cloud via Proxy EE',voya:'Voya',honeycomb:'Honeycomb UBG',playthorn:'PlayThorn · GameMonetize',eagle:'Eagle (SVG)',ugs:'UGS SingleFiles'};
 function saveSettings(){localStorage.setItem('ee_settings_v1',JSON.stringify(settings))}
 function toast(msg,type='info'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},3600)}
 window.UI={toast,showPopupBlockedPrompt(opts){const m=$('#popup-modal');m.hidden=false;$('#popup-open-btn').onclick=()=>{m.hidden=true;GameLauncher.launchRawOption(opts)}}};
@@ -71,7 +71,7 @@ function render(){
  const slice=list.slice(0,shown);
  $('#games-grid').innerHTML=(collection==='terror'?'<div class="intense-banner">⚠ <strong>Conteúdo Intenso:</strong> jogos de terror podem ter sustos, violência e temas pesados. Não recomendado para crianças pequenas.</div>':'')+slice.map((g,i)=>`<article class="game-card" style="--i:${i%24}" data-id="${g.id}" tabindex="0">
    <div class="card-cover">${coverHTML(g)}<span class="source-badge">${esc(SOURCES[g.s[0]]||g.s[0])}</span><button class="fav-btn ${ProfileStore.isFavorite(g.id)?'active':''}" data-fav="${g.id}" title="Favoritar" aria-label="Favoritar ${esc(g.n)}">♥</button></div>
-   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${g.x?'⚠ pode não funcionar · ':''}${(g.k||[]).includes('terror')?'⚠ conteúdo intenso · ':''}${Math.round((g.p||0)/1000)}k jogadas</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
+   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${[g.x?'⚠ pode não funcionar':'',(g.k||[]).includes('terror')?'⚠ conteúdo intenso':''].filter(Boolean).join(' · ')}</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
  $('#load-more-wrap').hidden=shown>=list.length;
  attachTilt();
 }
@@ -160,7 +160,7 @@ function openGame(g){
  $('#game-modal').hidden=false;
  $('#modal-cover').innerHTML=coverHTML(g);
  $('#modal-title').textContent=g.n; $('#modal-desc').textContent=g.d||'Jogue direto no navegador.';
- $('#modal-meta').innerHTML=`<span class="badge">${g.s.map(s=>SOURCES[s]||s).join(' · ')}</span>${(g.k||[]).includes('terror')?'<span class="badge" style="border-color:#8a6d1a;color:#E8C86A">⚠ Conteúdo intenso — sustos/violência</span>':''}${g.a?`<span class="badge">${esc(g.a)}</span>`:''}<span class="badge">Popularidade ${g.p||0}</span>`;
+ $('#modal-meta').innerHTML=`<span class="badge">${g.s.map(s=>SOURCES[s]||s).join(' · ')}</span>${(g.k||[]).includes('terror')?'<span class="badge" style="border-color:#8a6d1a;color:#E8C86A">⚠ Conteúdo intenso — sustos/violência</span>':''}${g.a?`<span class="badge">${esc(g.a)}</span>`:''}`;
  $('#modal-controls').textContent=g.ct||'Mouse e teclado / toque na tela, conforme o jogo.';
  const cands=GameLauncher.buildGameCandidates(g);
  $('#modal-mirrors').innerHTML=cands.map((c,i)=>`<option value="${i}">Servidor ${i+1}${c.type==='iframe'?' · web':' · app'}</option>`).join('');
@@ -212,7 +212,7 @@ function renderCredits(){
  addEventListener('keydown',e=>{
    const c=e.keyCode||e.which||0; if(c)_p.add(c);
    clearTimeout(_t); _t=setTimeout(()=>_p.clear(),4000);
-   if(_p.size>=3&&_h([..._p].sort((a,b)=>a-b))===193392333){_p.clear();unlock()}
+   if(_p.size===3&&_h([..._p].sort((a,b)=>a-b))===193392336){_p.clear();unlock()}
  },true);
  addEventListener('keyup',e=>{const c=e.keyCode||e.which||0; if(c)_p.delete(c)},true);
  addEventListener('blur',()=>_p.clear());

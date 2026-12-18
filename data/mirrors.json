@@ -2240,6 +2240,15 @@
    "countLabel": "Portal com 2 mirrors adicionado",
    "color": "#888888",
    "url": "https://cdn.jsdelivr.net/npm/ugs-singlefiles@1.0.6/mustard.svg"
+  },
+  {
+   "name": "PlayThorn · GameMonetize",
+   "role": "Jogos HTML5 incorporáveis",
+   "authors": "Criadores dos jogos · GameMonetize · PlayThorn",
+   "countLabel": "2 jogos",
+   "color": "#888888",
+   "url": "https://playthorn.com/",
+   "notes": "Jogos incorporados por links disponibilizados pela fonte."
   }
  ]
 }
