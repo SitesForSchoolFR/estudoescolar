@@ -370,7 +370,7 @@
    "name": "Mantle Menu (Mineral)",
    "badge": "Mineral · Basalt · Vent · Slate",
    "color": "#22d3ee",
-   "description": "Menu do dobberr com Mineral (Minecraft Java no navegador via WebGPU), Basalt (FPS), Vent (Among Us web) e Slate (IA). O Mineral é o destaque: github.io/min/ e mineral.surge.sh.",
+   "description": "Menu Mantle com Mineral, Basalt, Slate e Magma. Mineral retornou uma referência Git LFS na última consulta; Basalt não pôde ser confirmado. Vent aparece em listagens anteriores.",
    "credit": "dobberr & Equipe Mantle (projeto Horizon)",
    "mirrors": [
     {
@@ -394,7 +394,7 @@
      "type": "iframe"
     },
     {
-     "label": "Mantle Menu · Noah's Tutoring Mirror",
+     "label": "Noah’s Tutoring · destino mudou (verificar)",
      "url": "https://noahstutoring.academy",
      "type": "iframe"
     },
@@ -2245,7 +2245,7 @@
    "name": "PlayThorn · GameMonetize",
    "role": "Jogos HTML5 incorporáveis",
    "authors": "Criadores dos jogos · GameMonetize · PlayThorn",
-   "countLabel": "2 jogos",
+   "countLabel": "4 jogos",
    "color": "#888888",
    "url": "https://playthorn.com/",
    "notes": "Jogos incorporados por links disponibilizados pela fonte."
