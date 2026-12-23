@@ -96,58 +96,7 @@ function renderNav(){
   `<div class="nav-sep">Portais</div>`+item('portais','Portais & Mirrors',mirrors?mirrors.portals.length:0);
 }
 function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
-function openMobile(g,startIdx){
- const cands=GameLauncher.buildGameCandidates(g);
- const cand=cands[startIdx]||cands[0];
- if(!cand){toast('Sem servidor disponível para este jogo');return}
- const win=window.open('about:blank','_blank');
- if(!win){toast('Permita pop-ups para usar o Modo Celular');return}
- const layout=(g.k||[]).includes('corrida-esportes')?'corrida':((g.k||[]).includes('plataforma')?'setas':'wasd');
- const KEYS={
-  wasd:[['W','KeyW','w'],['A','KeyA','a'],['S','KeyS','s'],['D','KeyD','d'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['Q','KeyQ','q'],['E','KeyE','e'],['SHIFT','ShiftLeft','Shift']],
-  setas:[['↑','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['SHIFT','ShiftLeft','Shift']],
-  corrida:[['↑ Acelerar','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓ Freio','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['R','KeyR','r'],['SHIFT Nitro','ShiftLeft','Shift']]};
- const btns=KEYS[layout].map(k=>`<button class="kb" data-code="${k[1]}" data-key="${k[2]}">${k[0]}</button>`).join('');
- win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>${esc(g.n)} — Modo Celular</title><style>
- *{box-sizing:border-box}html,body{margin:0;height:100%;background:#0B0D10;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif}
- #bar{position:fixed;top:0;left:0;right:0;height:40px;display:flex;align-items:center;gap:10px;padding:0 12px;background:rgba(11,13,16,.92);color:#EDEFF2;z-index:5;font-size:.82rem}
- #bar b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #bar button{background:#F5F5F7;color:#111;border:0;border-radius:7px;padding:6px 12px;font-weight:700}
- iframe{border:0;width:100%;height:100dvh;display:block;padding-top:40px;background:#000}
- #keys{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(5,6,9,.88) 30%);touch-action:none}
- .kb{min-width:52px;height:52px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(18,22,28,.78);color:#fff;font-weight:700;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none}
- .kb.on{background:#F5F5F7;border-color:#fff;color:#111}
- #hint{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:rgba(5,6,9,.85);color:#EDEFF2;padding:6px 12px;border-radius:8px;font-size:.75rem;z-index:6;display:none}
- </style></head><body>
- <div id="bar"><button onclick="location.reload()">Recarregar</button><b>${esc(g.n)}</b><span style="opacity:.65">Modo Celular · controles: ${layout.toUpperCase()}</span></div>
- <iframe id="game" allow="fullscreen;gamepad;autoplay" allowfullscreen></iframe>
- <div id="hint">Este servidor não aceita teclado touch (jogo externo). Toque no jogo para jogar.</div>
- <div id="keys">${btns}</div>
- <script>
- var frame=document.getElementById('game'), src=${JSON.stringify(cand.url)}, type=${JSON.stringify(cand.type||'iframe')}, hintShown=false;
- function send(type,code,key){
-   try{
-     var w=frame.contentWindow, doc=w.document;
-     var ev=new w.KeyboardEvent(type,{code:code,key:key,bubbles:true,cancelable:true});
-     (doc.activeElement||doc.body||doc).dispatchEvent(ev); doc.dispatchEvent(ev);
-   }catch(e){ if(!hintShown){hintShown=true;document.getElementById('hint').style.display='block';} }
- }
- document.querySelectorAll('.kb').forEach(function(b){
-   var down=function(e){e.preventDefault();b.classList.add('on');try{frame.focus();frame.contentWindow.focus();}catch(_){} send('keydown',b.dataset.code,b.dataset.key);};
-   var up=function(e){e.preventDefault();b.classList.remove('on');send('keyup',b.dataset.code,b.dataset.key);};
-   b.addEventListener('touchstart',down,{passive:false}); b.addEventListener('touchend',up,{passive:false}); b.addEventListener('touchcancel',up,{passive:false});
-   b.addEventListener('mousedown',down); b.addEventListener('mouseup',up); b.addEventListener('mouseleave',up);
- });
- if(type==='html'){
-   fetch(src).then(function(r){return r.text()}).then(function(html){
-     var base=src.slice(0,src.lastIndexOf('/')+1);
-     if(!/<base/i.test(html)) html=html.replace(/<head[^>]*>/i,function(m){return m+'<base href="'+base+'">'});
-     frame.srcdoc=html;
-   }).catch(function(){ frame.src=src; });
- } else { frame.src=src; }
- <\/script></body></html>`);
- win.document.close();
-}
+
 let __pendingLaunch=null;
 function isIntense(g){return !!(g&&(g.k||[]).includes('terror'))}
 function launchChecked(g,idx,opener){
@@ -409,7 +358,7 @@ function bind(){
  document.addEventListener('click',e=>{if(!menuDrop.hidden&&!e.target.closest('.top-actions')){menuDrop.hidden=true;menuBtn.setAttribute('aria-expanded','false')}});
  menuDrop.addEventListener('click',()=>{menuDrop.hidden=true;menuBtn.setAttribute('aria-expanded','false')});}
  const focusBtn=$('#focus-btn'); if(focusBtn)focusBtn.onclick=()=>{settings.focus=!settings.focus;applySettings();toast(settings.focus?'Modo foco ativado: só busca e jogos':'Modo foco desativado')};
- $('#mobile-btn').onclick=()=>{ if(!currentGame)return; const idx=Number($('#modal-mirrors').value||0); launchChecked(currentGame,idx,()=>openMobile(currentGame,idx)); };
+ $('#mobile-btn').onclick=()=>{ if(!currentGame)return; const idx=Number($('#modal-mirrors').value||0); launchChecked(currentGame,idx,()=>GameLauncher.launchGame(currentGame,idx,true)); };
  $('#profile-btn').onclick=()=>openModal('profile-modal'); $('#leaderboard-btn').onclick=()=>openModal('leaderboard-modal'); $('#studio-btn').onclick=()=>openModal('studio-modal'); $('#credits-btn').onclick=()=>openModal('credits-modal');
 }
 document.addEventListener('DOMContentLoaded',init);
