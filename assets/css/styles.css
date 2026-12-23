@@ -430,3 +430,19 @@ html.tab-hidden *,html.tab-hidden *::before,html.tab-hidden *::after{animation-p
 .nav-sep:first-child{margin-top:0}
 .nav-item span{background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:0 7px;line-height:1.5}
 .nav-item.active span{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+
+/* Refinamento visual sem alterar as preferências de tema. */
+.game-card{border-radius:14px;overflow:hidden}
+.card-cover{border-radius:0}
+.game-card:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.open-btn,.btn{min-height:40px}
+@media (hover:hover){.game-card:hover .card-cover img{transform:scale(1.025)}}
+@media (pointer:coarse){
+  .fav-btn{width:44px;height:44px}
+  .nav-item{min-height:44px;align-items:center}
+  .text-btn{min-height:44px}
+  .open-btn{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .game-card,.card-cover img,.hero-slide{animation:none!important;transition:none!important}
+}

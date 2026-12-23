@@ -185,11 +185,12 @@
    * Generates the self-contained HTML shell written into the about:blank tab.
    * Inside it, the game ALWAYS runs inside <iframe id="game-iframe"> (100% viewport).
    */
-  function buildAboutBlankShell({ gameName, cloakTitle, cloakIcon, candidates, showHud, layout, startIndex = 0 }) {
+  function buildAboutBlankShell({ gameName, cloakTitle, cloakIcon, candidates, showHud, layout, startIndex = 0, mobile = false }) {
     const safeTitle = String(cloakTitle || 'Estudo Escolar — Atividade').replace(/[<>&"]/g, '');
     const safeIcon = String(cloakIcon || '').replace(/"/g, '%22');
     const payload = JSON.stringify({
       layout: layout || 'wasd',
+      mobile: !!mobile,
       gameName: gameName || 'Atividade',
       candidates,
       showHud: showHud !== false,
@@ -208,26 +209,26 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:#090b10;color:#f1f5f9;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
   #game-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1}
-  #loader{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#151b2e,#090b10 70%);transition:opacity .25s ease}
+  #loader{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 35%,#242424,#090909 70%);transition:opacity .25s ease}
   #loader.done{opacity:0;pointer-events:none}
-  .lcard{width:min(420px,88vw);padding:28px;border-radius:18px;background:rgba(17,21,34,.92);border:1px solid rgba(255,255,255,.09);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-  .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(99,102,241,.22);border-top-color:#6366f1;margin:0 auto 16px;animation:sp .75s linear infinite}
+  .lcard{width:min(420px,88vw);padding:28px;border-radius:18px;background:rgba(20,20,20,.96);border:1px solid rgba(255,255,255,.09);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+  .spin{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#f5f5f7;margin:0 auto 16px;animation:sp .75s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
   .gtitle{font-size:17px;font-weight:700;margin-bottom:6px;color:#f8fafc}
   .lstatus{font-size:13px;color:#94a3b8;margin-bottom:14px}
   .pbar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
-  .pfill{height:100%;width:18%;background:linear-gradient(90deg,#6366f1,#22d3ee);border-radius:99px;transition:width .2s ease}
+  .pfill{height:100%;width:18%;background:linear-gradient(90deg,#999,#fff);border-radius:99px;transition:width .2s ease}
   .lactions{margin-top:16px;display:none;gap:8px;justify-content:center;flex-wrap:wrap}
   .lactions button{padding:8px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#1e293b;color:#f8fafc;font-size:12px;font-weight:600;cursor:pointer}
-  .lactions button.pri{background:#6366f1;border-color:#6366f1}
+  .lactions button.pri{background:#f5f5f7;border-color:#f5f5f7;color:#111}
   #hud{position:fixed;top:8px;right:10px;z-index:30;display:flex;align-items:center;gap:5px;padding:5px 8px;border-radius:999px;background:rgba(11,14,23,.82);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:opacity .25s ease,transform .25s ease;font-size:12px}
   #hud.collapsed .hud-body{display:none}
   #hud.faded{opacity:.22}
   #hud:hover{opacity:1}
-  .hfake{display:inline-flex;align-items:center;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.35);color:#86efac;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  .hfake{display:inline-flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.24);color:#f5f5f7;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
   .hud-body{display:flex;align-items:center;gap:5px}
   .hbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e2e8f0;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s}
-  .hbtn:hover{background:rgba(99,102,241,.35);border-color:rgba(99,102,241,.6)}
+  .hbtn:hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
   .hsel{background:#111625;color:#e2e8f0;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px 8px;font-size:11px;max-width:145px;cursor:pointer}
   #study-mask{position:fixed;inset:0;z-index:50;display:none;background:#f8fafc;color:#0f172a;padding:42px 24px;overflow:auto}
   #study-mask.on{display:block}
@@ -236,15 +237,26 @@
   .sm-box h1{font-size:22px;margin-bottom:12px}
   .sm-box p{font-size:15px;line-height:1.7;color:#334155;margin-bottom:14px}
   .sm-formula{background:#f1f5f9;border-left:4px solid #2563eb;padding:12px 16px;font-family:Georgia,serif;font-size:16px;margin:16px 0;border-radius:0 8px 8px 0}
-  /* Modo Celular/Android */
-  #touch-keys{position:fixed;left:0;right:0;bottom:0;z-index:40;display:none;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(5,6,9,.9) 32%);touch-action:none}
-  body.mobile #touch-keys{display:flex}
-  body.mobile #study-mask{display:none!important}
-  body.mobile .spin{animation:none!important}
-  .kb{min-width:52px;height:52px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.35);background:rgba(18,22,28,.8);color:#fff;font-weight:700;font-size:.8rem;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+  /* Controles de toque */
+  #touch-panel{position:fixed;z-index:40;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:none;pointer-events:none}
+  body.mobile #touch-panel{display:block}
+  #touch-tools{display:flex;justify-content:center;gap:6px;align-items:center;margin-bottom:8px;pointer-events:auto}
+  #touch-tools select,#touch-tools button{min-height:38px;padding:7px 10px;border-radius:10px;background:rgba(12,14,18,.94);border:1px solid rgba(255,255,255,.3);color:#fff;font:600 12px system-ui}
+  #touch-controls{display:flex;justify-content:space-between;align-items:end;gap:8px}
+  #touch-keys,#touch-actions{display:grid;gap:5px;pointer-events:auto;touch-action:none}
+  #touch-keys{grid-template-columns:repeat(3,minmax(42px,52px));grid-template-rows:repeat(2,48px)}
+  #touch-actions{grid-template-columns:repeat(3,minmax(42px,52px));grid-auto-rows:48px}
+  #touch-keys .kb:first-child{grid-column:2} #touch-keys .kb:nth-child(2){grid-column:1}
+  .kb{min-width:42px;min-height:44px;padding:0 4px;border-radius:12px;border:1px solid rgba(255,255,255,.38);background:rgba(18,20,24,.86);box-shadow:0 4px 12px rgba(0,0,0,.3);color:#fff;font-weight:700;font-size:.76rem;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
   .kb.on{background:#F5F5F7;border-color:#fff;color:#111}
-  #kb-hint{position:fixed;bottom:88px;left:50%;transform:translateX(-50%);background:rgba(5,6,9,.88);color:#EDEFF2;padding:6px 12px;border-radius:8px;font-size:12px;z-index:41;display:none}
+  #touch-panel.minimized #touch-controls{display:none}
+  #kb-hint{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;background:rgba(5,6,9,.95);border:1px solid #777;color:#fff;padding:10px 12px;border-radius:10px;font-size:12px;z-index:41;display:none}
   #hud-mobile.on{background:#F5F5F7;color:#111;border-color:#fff}
+  body.mobile .spin{animation:none!important}
+  @media (max-width:600px){#hud{max-width:calc(100vw - 20px);flex-wrap:wrap;border-radius:15px} .hud-body{flex-wrap:wrap;justify-content:flex-end} .hfake{display:none} #touch-actions{grid-template-columns:repeat(3,42px)} #touch-keys{grid-template-columns:repeat(3,42px)}}
+  @media (max-height:450px){#touch-keys{grid-template-rows:repeat(2,42px)} #touch-actions{grid-auto-rows:42px}.kb{min-height:40px}}
+  button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
 </style>
 </head>
 <body>
@@ -271,14 +283,17 @@
       <button class="hbtn" id="hud-reload" title="Recarregar jogo">↻</button>
       <button class="hbtn" id="hud-fs" title="Tela cheia">⛶ Tela Cheia</button>
       <button class="hbtn" id="hud-dl" title="Baixar HTML offline" style="display:none">↓ Offline</button>
-      <button class="hbtn" id="hud-mobile" title="Modo Celular/Android: página leve + teclado na tela">📱 Celular</button>
+      <button class="hbtn" id="hud-mobile" title="Controles para celular e tablet" aria-pressed="false">Celular</button>
       <button class="hbtn" id="hud-panic" title="Disfarce de estudo (F9)">📘 Estudo</button>
       <button class="hbtn" id="hud-close" title="Fechar aba">✕</button>
     </div>
   </div>
 
-  <div id="kb-hint">Este servidor (jogo externo) não aceita o teclado touch. Toque direto no jogo.</div>
-  <div id="touch-keys"></div>
+  <div id="kb-hint" role="status"></div>
+  <div id="touch-panel" aria-label="Controles de toque">
+    <div id="touch-tools"><label for="touch-layout" style="color:#fff;font-size:12px">Controles</label><select id="touch-layout" aria-label="Tipo de controles"><option value="wasd">WASD</option><option value="setas">Setas</option><option value="corrida">Corrida</option></select><button id="touch-hide" type="button" aria-pressed="false">Recolher</button></div>
+    <div id="touch-controls"><div id="touch-keys" aria-label="Direção"></div><div id="touch-actions" aria-label="Ações"></div></div>
+  </div>
 
   <div id="study-mask">
     <div class="sm-box">
@@ -357,46 +372,88 @@
     return html;
   }
 
-  // ===== Modo Celular/Android: página leve + teclado touch (WASD/F/R/Q etc.) =====
+  // Teclas simuladas só chegam a documentos acessíveis pela mesma origem.
   const KEYSETS = {
-    wasd: [['W','KeyW','w'],['A','KeyA','a'],['S','KeyS','s'],['D','KeyD','d'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['Q','KeyQ','q'],['E','KeyE','e'],['SHIFT','ShiftLeft','Shift']],
-    setas: [['↑','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['F','KeyF','f'],['R','KeyR','r'],['SHIFT','ShiftLeft','Shift']],
-    corrida: [['↑ Acelerar','ArrowUp','ArrowUp'],['←','ArrowLeft','ArrowLeft'],['↓ Freio','ArrowDown','ArrowDown'],['→','ArrowRight','ArrowRight'],['ESPAÇO','Space',' '],['R','KeyR','r'],['SHIFT Nitro','ShiftLeft','Shift']]
+    wasd: [['↑','KeyW','w',87],['←','KeyA','a',65],['↓','KeyS','s',83],['→','KeyD','d',68]],
+    setas: [['↑','ArrowUp','ArrowUp',38],['←','ArrowLeft','ArrowLeft',37],['↓','ArrowDown','ArrowDown',40],['→','ArrowRight','ArrowRight',39]],
+    corrida: [['↑','ArrowUp','ArrowUp',38],['←','ArrowLeft','ArrowLeft',37],['↓','ArrowDown','ArrowDown',40],['→','ArrowRight','ArrowRight',39]]
   };
-  const keysBox = document.getElementById('touch-keys');
-  const kbHint = document.getElementById('kb-hint');
-  let kbHintShown = false;
-  (KEYSETS[CFG.layout] || KEYSETS.wasd).forEach(([label, code, key]) => {
-    const b = document.createElement('button');
-    b.className = 'kb'; b.textContent = label;
-    const send = (type) => {
-      try {
-        const w = frame.contentWindow, doc = w.document;
-        const ev = new w.KeyboardEvent(type, { code, key, bubbles: true, cancelable: true });
-        (doc.activeElement || doc.body || doc).dispatchEvent(ev); doc.dispatchEvent(ev);
-      } catch (_) {
-        if (!kbHintShown) { kbHintShown = true; kbHint.style.display = 'block'; setTimeout(() => kbHint.style.display = 'none', 4000); }
-      }
-    };
-    const down = (e) => { e.preventDefault(); b.classList.add('on'); try { frame.focus(); frame.contentWindow.focus(); } catch (_) {} send('keydown'); };
-    const up = (e) => { e.preventDefault(); b.classList.remove('on'); send('keyup'); };
-    b.addEventListener('touchstart', down, { passive: false });
-    b.addEventListener('touchend', up, { passive: false });
-    b.addEventListener('touchcancel', up, { passive: false });
-    b.addEventListener('mousedown', down);
-    b.addEventListener('mouseup', up);
-    b.addEventListener('mouseleave', up);
-    keysBox.appendChild(b);
-  });
+  const ACTIONS = [['Espaço','Space',' ',32],['E','KeyE','e',69],['F','KeyF','f',70],['R','KeyR','r',82],['Q','KeyQ','q',81],['Z','KeyZ','z',90],['X','KeyX','x',88],['C','KeyC','c',67],['Enter','Enter','Enter',13],['Shift','ShiftLeft','Shift',16],['Esc','Escape','Escape',27]];
+  const keysBox = document.getElementById('touch-keys'), actionsBox = document.getElementById('touch-actions');
+  const kbHint = document.getElementById('kb-hint'), panel = document.getElementById('touch-panel');
+  const layoutSelect = document.getElementById('touch-layout'), hideBtn = document.getElementById('touch-hide');
   const mobileBtn = document.getElementById('hud-mobile');
-  if (mobileBtn) mobileBtn.addEventListener('click', () => {
-    const on = document.body.classList.toggle('mobile');
-    mobileBtn.classList.toggle('on', on);
-    mobileBtn.textContent = on ? '📱 Celular ON' : '📱 Celular';
-    if (on) { hud.classList.remove('collapsed'); try { frame.focus(); } catch (_) {} }
+  const held = new Map(); let hintTimer;
+  function showKeyHint(message) {
+    kbHint.textContent = message; kbHint.style.display = 'block'; clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => { kbHint.style.display = 'none'; }, 6000);
+  }
+  function sendKey(type, item) {
+    const [label, code, key, number] = item;
+    try {
+      const w = frame.contentWindow, doc = w.document;
+      if (!doc || !doc.documentElement) throw new Error('Indisponível');
+      const ev = new w.KeyboardEvent(type, {code, key, keyCode:number, which:number, bubbles:true, cancelable:true});
+      // Navegadores nem sempre aceitam keyCode no construtor.
+      for (const prop of ['keyCode','which']) if (ev[prop] !== number) {
+        try { Object.defineProperty(ev, prop, {get: () => number}); } catch (_) {}
+      }
+      (doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : doc.body || doc).dispatchEvent(ev);
+      return true;
+    } catch (_) {
+      if (type === 'keydown') showKeyHint('Este jogo é de outro servidor e bloqueia o teclado virtual. Use toque nativo ou teclado Bluetooth.');
+      return false;
+    }
+  }
+  function release(id) {
+    const state = held.get(id); if (!state) return;
+    held.delete(id);
+    if (![...held.values()].some(other => other.button === state.button)) state.button.classList.remove('on');
+    if (![...held.values()].some(other => other.item[1] === state.item[1])) sendKey('keyup', state.item);
+  }
+  function releaseAll() { for (const id of Array.from(held.keys())) release(id); }
+  function keyButton(item, parent) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kb'; b.textContent = item[0];
+    b.setAttribute('aria-label', item[1].startsWith('Arrow') ? 'Direção ' + item[0] : 'Tecla ' + item[0]);
+    b.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault(); if (held.has(e.pointerId)) release(e.pointerId);
+      try { b.setPointerCapture(e.pointerId); } catch (_) {}
+      const alreadyHeld = [...held.values()].some(other => other.item[1] === item[1]);
+      held.set(e.pointerId, {button:b, item}); b.classList.add('on'); if (!alreadyHeld) sendKey('keydown', item);
+    });
+    b.addEventListener('pointerup', e => { e.preventDefault(); release(e.pointerId); });
+    b.addEventListener('pointercancel', e => release(e.pointerId));
+    b.addEventListener('lostpointercapture', e => release(e.pointerId));
+    // Ativação por teclado e leitores de tela (sem duplicar eventos de ponteiro).
+    b.addEventListener('click', e => { if (e.detail === 0) { sendKey('keydown', item); sendKey('keyup', item); } });
+    parent.appendChild(b);
+  }
+  function renderKeys() {
+    releaseAll(); keysBox.replaceChildren(); actionsBox.replaceChildren();
+    (KEYSETS[layoutSelect.value] || KEYSETS.wasd).forEach(item => keyButton(item, keysBox));
+    ACTIONS.forEach(item => keyButton(item, actionsBox));
+  }
+  layoutSelect.value = KEYSETS[CFG.layout] ? CFG.layout : 'wasd'; renderKeys();
+  layoutSelect.addEventListener('change', renderKeys);
+  hideBtn.addEventListener('click', () => {
+    releaseAll(); const hidden = panel.classList.toggle('minimized');
+    hideBtn.textContent = hidden ? 'Mostrar' : 'Recolher'; hideBtn.setAttribute('aria-pressed', String(hidden));
   });
+  function setMobile(on) {
+    if (!on) releaseAll(); document.body.classList.toggle('mobile', on);
+    mobileBtn.classList.toggle('on', on); mobileBtn.setAttribute('aria-pressed', String(on));
+    mobileBtn.textContent = on ? 'Celular ativo' : 'Celular';
+    if (on) showKeyHint('Controles experimentais: jogos externos ou que exigem teclado real podem não responder.');
+    else kbHint.style.display = 'none';
+  }
+  mobileBtn.addEventListener('click', () => setMobile(!document.body.classList.contains('mobile')));
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
+  if (CFG.mobile) setMobile(true);
 
   function resetFrame() {
+    releaseAll();
     const nf = document.createElement('iframe');
     nf.id = 'game-iframe';
     nf.setAttribute('referrerpolicy', 'no-referrer');
@@ -546,7 +603,7 @@
   document.getElementById('btn-retry').onclick = () => loadCandidate(curIdx, true);
   document.getElementById('btn-next-mirror').onclick = () => loadCandidate(curIdx + 1, false);
   document.getElementById('hud-fs').onclick = () => {
-    const el = frame.requestFullscreen ? frame : document.documentElement;
+    const el = document.body.classList.contains('mobile') ? document.documentElement : (frame.requestFullscreen ? frame : document.documentElement);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
   };
@@ -604,6 +661,7 @@
       candidates,
       showHud: hudEnabled,
       layout: options.layout || 'wasd',
+      mobile: !!options.mobile,
       startIndex: options.startIndex || 0
     });
 
@@ -676,12 +734,13 @@
     },
     resolveCoverUrls,
     buildGameCandidates,
-    launchGame(game, mirrorIndex = 0) {
+    launchGame(game, mirrorIndex = 0, mobile = false) {
       if (!game) return null;
       const candidates = buildGameCandidates(game);
       const win = openInAboutBlank({
         layout: (game.k || []).includes('corrida-esportes') ? 'corrida' : ((game.k || []).includes('plataforma') ? 'setas' : 'wasd'),
         gameName: game.n,
+        mobile,
         candidates,
         startIndex: mirrorIndex
       });
