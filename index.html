@@ -137,6 +137,7 @@
 <div id="cursor-dot"></div><div id="cursor-ring"></div><div id="cursor-trail"></div>
 
 <header class="topbar">
+  <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-label="Abrir menu de navegação" aria-expanded="false" aria-controls="catalog-sidebar"><span aria-hidden="true">&gt;</span></button>
   <div class="logo"><strong>ESTUDO<span class="dot">.</span>ESCOLAR</strong><small>JOGOS NO NAVEGADOR</small></div>
   <div class="search-wrap"><input id="search-input" type="text" placeholder="Buscar jogo...  ( / ou Ctrl+K )" autocomplete="off" aria-label="Buscar jogo"></div>
   <div class="top-actions">
@@ -156,8 +157,13 @@
   </div>
 </header>
 
+<button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Fechar menu de navegação" tabindex="-1" hidden></button>
+<aside class="sidebar" id="catalog-sidebar" aria-label="Navegação do catálogo" aria-hidden="true" inert>
+    <div class="sidebar-heading"><div><small>ESTUDO ESCOLAR</small><h3>Explorar</h3></div><span class="sidebar-heading-mark" aria-hidden="true">EE</span></div>
+    <nav id="collections-nav" aria-label="Coleções e gêneros"></nav>
+    <div class="sidebar-bottom"><button class="side-link" id="side-credits-btn" type="button">Créditos e fontes <span aria-hidden="true">↗</span></button></div>
+</aside>
 <div class="layout">
-  <aside class="sidebar"><h3>Coleções</h3><nav id="collections-nav"></nav></aside>
   <main>
     <section class="hero">
       <h1>Tudo em um só lugar. <em>Sem instalar nada.</em></h1>

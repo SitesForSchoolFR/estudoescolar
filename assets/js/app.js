@@ -35,7 +35,7 @@ function applySettings(){
  saveSettings();
  // sync controls
  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v}; const chk=(id,v)=>{const e=document.getElementById(id);if(e)e.checked=!!v};
- set('set-theme',settings.theme);set('set-accent',settings.accent);set('set-accent2',settings.accent2);set('set-bg',settings.bgMode);set('set-bg-speed',settings.bgSpeed);set('set-bg-density',settings.bgDensity);set('set-bg-image',settings.bgImage);set('set-cursor',settings.cursor);set('set-cursor-scale',settings.cursorScale);set('set-volume',settings.volume);set('set-cdn',settings.cdn);
+ set('sort-select',settings.sort);set('set-theme',settings.theme);set('set-accent',settings.accent);set('set-accent2',settings.accent2);set('set-bg',settings.bgMode);set('set-bg-speed',settings.bgSpeed);set('set-bg-density',settings.bgDensity);set('set-bg-image',settings.bgImage);set('set-cursor',settings.cursor);set('set-cursor-scale',settings.cursorScale);set('set-volume',settings.volume);set('set-cdn',settings.cdn);
  chk('set-ripples',settings.ripples);chk('set-cursor-trail',settings.cursorTrail);chk('set-sound',settings.sound);chk('set-hud',settings.hud);chk('set-tilt',settings.tilt);chk('set-lite',settings.lite);set('set-density',settings.density);
 }
 function filtered(){
@@ -95,7 +95,7 @@ function renderNav(){
   `<div class="nav-sep">Fontes</div>`+Object.entries(SOURCES).filter(([id])=>!fontesExcluidas.includes(id)).map(([id,l])=>item(id,l,games.filter(g=>g.s.includes(id)).length)).join('')+
   `<div class="nav-sep">Portais</div>`+item('portais','Portais & Mirrors',mirrors?mirrors.portals.length:0);
 }
-function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
+function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCES[id])return games.filter(g=>g.s.includes(id)).length;if(id==='todos')return games.filter(g=>!g.x).length;if(id==='favoritos')return ProfileStore.get().favorites.length;if(id==='recentes')return ProfileStore.get().recents.length;return games.filter(g=>g.k.includes(id)).length}
 
 let __pendingLaunch=null;
 function isIntense(g){return !!(g&&(g.k||[]).includes('terror'))}
@@ -301,8 +301,26 @@ async function init(){
  toast(`Bem-vindo! ${games.length} jogos carregados`,'success');
 }
 function bind(){
+ const sidebar=$('#catalog-sidebar'), sideToggle=$('#sidebar-toggle'), sideBackdrop=$('#sidebar-backdrop');
+ let closeTimer;
+ const syncHeaderHeight=()=>document.documentElement.style.setProperty('--catalog-top',`${document.querySelector('.topbar').getBoundingClientRect().height}px`);
+ syncHeaderHeight();
+ if(window.ResizeObserver)new ResizeObserver(syncHeaderHeight).observe(document.querySelector('.topbar'));
+ else window.addEventListener('resize',syncHeaderHeight);
+ function setSidebar(open, returnFocus=false){
+  clearTimeout(closeTimer);
+  if(open){sideBackdrop.hidden=false;sidebar.inert=false;sidebar.setAttribute('aria-hidden','false');}
+  else {sidebar.inert=true;sidebar.setAttribute('aria-hidden','true');closeTimer=setTimeout(()=>{if(!document.body.classList.contains('sidebar-open'))sideBackdrop.hidden=true},220);}
+  document.body.classList.toggle('sidebar-open',open);
+  sideToggle.setAttribute('aria-expanded',String(open));sideToggle.setAttribute('aria-label',open?'Fechar menu de navegação':'Abrir menu de navegação');
+  if(returnFocus)sideToggle.focus();
+ }
+ sideToggle.addEventListener('click',()=>setSidebar(!document.body.classList.contains('sidebar-open')));
+ sideBackdrop.addEventListener('click',()=>setSidebar(false,true));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('sidebar-open')){e.preventDefault();setSidebar(false,true)}});
+ $('#side-credits-btn').addEventListener('click',()=>{setSidebar(false);openModal('credits-modal');$('#credits-modal [data-close]').focus()});
  document.addEventListener('click',e=>{
-  const col=e.target.closest('[data-col]'); if(col){collection=col.dataset.col;shown=30;SoundFX.click();renderNav();render();window.scrollTo({top:0,behavior:'smooth'});return}
+  const col=e.target.closest('[data-col]'); if(col){collection=col.dataset.col;shown=30;SoundFX.click();renderNav();render();if(window.matchMedia&&window.matchMedia('(max-width: 900px)').matches)setSidebar(false);window.scrollTo({top:0,behavior:'smooth'});return}
   const openBtn=e.target.closest('[data-open]'); if(openBtn){e.stopPropagation();const g=games.find(x=>x.id===openBtn.dataset.open);if(g)launchChecked(g,0,()=>GameLauncher.launchGame(g));return}
   const fav=e.target.closest('[data-fav]'); if(fav){e.stopPropagation();const added=ProfileStore.toggleFavorite(fav.dataset.fav);fav.classList.toggle('active',added);toast(added?'Adicionado aos favoritos':'Removido dos Favoritos');return}
   const card=e.target.closest('.game-card'); if(card){const g=games.find(x=>x.id===card.dataset.id);if(g)openGame(g);return}
@@ -316,11 +334,12 @@ function bind(){
   const shared=e.target.closest('[data-shared]'); if(shared){const g=games.find(x=>x.id===shared.dataset.shared);if(g)openGame(g);return}
   if(e.target.classList.contains('modal'))e.target.hidden=true;
  });
- $('#games-grid').addEventListener('keydown',e=>{if(e.key==='Enter'){const c=e.target.closest('.game-card');if(c){const g=games.find(x=>x.id===c.dataset.id);if(g)openGame(g)}}});
+ $('#games-grid').addEventListener('keydown',e=>{const c=e.target.closest('.game-card');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const g=games.find(x=>x.id===c.dataset.id);if(g)openGame(g)}});
+ $('#hero-track').addEventListener('keydown',e=>{const h=e.target.closest('[data-hero]');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const g=games.find(x=>x.id===h.dataset.hero);if(g)openGame(g)}});
  let __searchT;$('#search-input').addEventListener('input',e=>{clearTimeout(__searchT);const v=e.target.value;__searchT=setTimeout(()=>{query=v;shown=30;render()},160)});
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
  $('#load-more').onclick=()=>{shown+=30;render()};
- $('#study-btn').onclick=()=>{const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__toStudy)window.__toStudy();};
+ $('#study-btn').onclick=()=>{setSidebar(false);const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__toStudy)window.__toStudy();};
  $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
  $('#search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';render()}});
