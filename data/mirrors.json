@@ -36,66 +36,6 @@
  },
  "portals": [
   {
-   "id": "portal-bull33",
-   "name": "Bull33 Cloud (superbull)",
-   "badge": "Loader cloud hospedado no EE",
-   "color": "#888888",
-   "description": "Hub de jogos cloud via loader Bull33 (APStudy): o loader roda hospedado aqui no Estudo Escolar e descobre os backends (homes) vivos sozinho via Service Worker + WISP. Se um backend cair, ele tenta o próximo.",
-   "credit": "opiumbest (bull33) — loader público",
-   "mirrors": [
-    {
-     "label": "Bull33 hospedado no EE (HTML)",
-     "url": "https://sitesforschoolfr.github.io/estudoescolar/bull33/index.html",
-     "type": "iframe"
-    },
-    {
-     "label": "Bull33 hospedado no EE (SVG)",
-     "url": "https://sitesforschoolfr.github.io/estudoescolar/bull33/index.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "Original S3 (SVG)",
-     "url": "https://superbull.s3.us-east-1.amazonaws.com/index.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "Original S3 (HTML)",
-     "url": "https://s3.amazonaws.com/superbull/index.html",
-     "type": "iframe"
-    },
-    {
-     "label": "Original S3 us-east-1 (HTML)",
-     "url": "https://s3.us-east-1.amazonaws.com/superbull/index.html",
-     "type": "iframe"
-    },
-    {
-     "label": "Bull33 SVG oficial (jsDelivr)",
-     "url": "https://cdn.jsdelivr.net/gh/opiumbest/bull33@main/icon.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "Bull33 SVG (Statically)",
-     "url": "https://cdn.statically.io/gh/OpiumBest/bull33@main/icon.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "Bull33 SVG (esm.sh)",
-     "url": "https://esm.sh/gh/OpiumBest/bull33/icon.svg?raw",
-     "type": "iframe"
-    },
-    {
-     "label": "OpiumBull S3 study",
-     "url": "https://s3.amazonaws.com/opiumbull/study",
-     "type": "iframe"
-    },
-    {
-     "label": "OpiumBull S3 (virtual-hosted)",
-     "url": "https://opiumbull.s3.amazonaws.com/study",
-     "type": "iframe"
-    }
-   ]
-  },
-  {
    "id": "portal-duckmath",
    "name": "DuckMath",
    "badge": "Portal Oficial + Mirrors SVG",
@@ -370,9 +310,14 @@
    "name": "Mantle Menu (Mineral)",
    "badge": "Mineral · Basalt · Vent · Slate",
    "color": "#22d3ee",
-   "description": "Menu Mantle com Mineral, Basalt, Slate e Magma. Mineral retornou uma referência Git LFS na última consulta; Basalt não pôde ser confirmado. Vent aparece em listagens anteriores.",
+   "description": "Página oficial e endereços alternativos do Mantle e Mineral; a disponibilidade pode variar.",
    "credit": "dobberr & Equipe Mantle (projeto Horizon)",
    "mirrors": [
+    {
+     "label": "GetMantle · página oficial",
+     "url": "https://getmantle.pages.dev/",
+     "type": "iframe"
+    },
     {
      "label": "Mantle Menu · GitHub Pages (original)",
      "url": "https://dobberr.github.io/mantle-menu/",
@@ -394,11 +339,6 @@
      "type": "iframe"
     },
     {
-     "label": "Noah’s Tutoring · destino mudou (verificar)",
-     "url": "https://noahstutoring.academy",
-     "type": "iframe"
-    },
-    {
      "label": "Mantle Menu · Google Sites",
      "url": "https://sites.google.com/view/mantle-menu",
      "type": "iframe"
@@ -411,26 +351,6 @@
     {
      "label": "⭐ Mineral Direto · Surge Mirror",
      "url": "https://mineral.surge.sh/",
-     "type": "iframe"
-    },
-    {
-     "label": "Mantle Launcher SVG v3.0 (R2)",
-     "url": "https://pub-a83c2e2eca084e1c9363042179f3f71b.r2.dev/logo.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "GetMantle — download oficial",
-     "url": "https://getmantle.pages.dev",
-     "type": "iframe"
-    },
-    {
-     "label": "Mantle.html (GitHub do autor)",
-     "url": "https://raw.githubusercontent.com/dobberr/mantle-menu/main/Mantle.html",
-     "type": "iframe"
-    },
-    {
-     "label": "Mantle SVG (GitHub do autor)",
-     "url": "https://raw.githubusercontent.com/dobberr/mantle-menu/refs/heads/main/DRAG-INTO-BROWSER.svg",
      "type": "iframe"
     }
    ]
@@ -1894,52 +1814,9 @@
      "type": "iframe"
     }
    ]
-  },
-  {
-   "id": "portal-eagle",
-   "name": "Eagle (loader SVG)",
-   "badge": "Hub cloud via SVG",
-   "color": "#888888",
-   "description": "Hub de jogos em loader SVG (1 arquivo só, estilo polyglot): os jogos são carregados dinamicamente de servidores remotos quando o hub abre — não existe lista fixa para importar.",
-   "credit": "Loader hospedado em eagleartsacademy.com (domínio de fachada escolar)",
-   "mirrors": [
-    {
-     "label": "Eagle logo.svg",
-     "url": "https://eagleartsacademy.com/logo.svg",
-     "type": "iframe"
-    }
-   ]
-  },
-  {
-   "id": "portal-ugs",
-   "name": "UGS SingleFiles (Mustard)",
-   "badge": "Hub em arquivo único",
-   "color": "#888888",
-   "description": "Hub UGS em arquivo único: o mustard.svg (2 KB) carrega o hub completo (AASINGLEFILE) do jsDelivr. Os jogos são servidos dinamicamente pelo hub.",
-   "credit": "Pacote npm ugs-singlefiles / mcgee1717 (UGS)",
-   "mirrors": [
-    {
-     "label": "Mustard SVG (npm)",
-     "url": "https://cdn.jsdelivr.net/npm/ugs-singlefiles@1.0.6/mustard.svg",
-     "type": "iframe"
-    },
-    {
-     "label": "Hub completo AASINGLEFILE",
-     "url": "https://cdn.jsdelivr.net/gh/mcgee1717/994894838923761723@main/AASINGLEFILE.html",
-     "type": "iframe"
-    }
-   ]
   }
  ],
  "credits": [
-  {
-   "name": "Bull33 / superbull (opiumbest)",
-   "role": "Loader cloud de jogos (APStudy) — Service Worker + WISP, homes dinâmicos",
-   "authors": "opiumbest e contribuidores do projeto bull33",
-   "countLabel": "Loader hospedado no EE em /bull33/ + 3 mirrors S3 originais",
-   "color": "#888888",
-   "url": "https://github.com/opiumbest/bull33"
-  },
   {
    "name": "Mantle / Mineral (dobberr)",
    "role": "Minecraft Java no navegador (WebGPU), FPS Basalt, Vent e o Mantle Menu",
@@ -2224,22 +2101,6 @@
    "countLabel": "Portal com 9 mirrors adicionado",
    "color": "#888888",
    "url": "https://env-example.env.pm"
-  },
-  {
-   "name": "Eagle (loader SVG)",
-   "role": "Hub de jogos cloud em arquivo SVG único",
-   "authors": "Autor do loader (domínio eagleartsacademy.com)",
-   "countLabel": "Portal com 1 mirror adicionado",
-   "color": "#888888",
-   "url": "https://eagleartsacademy.com/logo.svg"
-  },
-  {
-   "name": "UGS SingleFiles",
-   "role": "Hub de jogos em arquivo único (pacote npm + jsDelivr)",
-   "authors": "mcgee1717 e comunidade UGS",
-   "countLabel": "Portal com 2 mirrors adicionado",
-   "color": "#888888",
-   "url": "https://cdn.jsdelivr.net/npm/ugs-singlefiles@1.0.6/mustard.svg"
   },
   {
    "name": "PlayThorn · GameMonetize",

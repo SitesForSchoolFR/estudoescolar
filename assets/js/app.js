@@ -9,14 +9,17 @@ if(settings.accent==='#6366f1'&&settings.accent2==='#22d3ee'){settings.accent=DE
 if(settings.accent==='#7A0F1B'||settings.accent==='#191919'){settings.accent=DEFAULTS.accent;settings.accent2=DEFAULTS.accent2} // migração monocromo
 let games=[],mirrors=null,collection='todos',query='',shown=30,currentGame=null,lbSort='xp';
 /* ULTRA otimização: hardware fraco entra em modo leve sozinho */
-const AUTO_LITE=(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||!!(navigator.connection&&navigator.connection.saveData);
+const detectedDevice=()=>{const ua=navigator.userAgent||'';return /Xbox/i.test(ua)?'xbox':/PlayStation/i.test(ua)?'playstation':/Android|iPhone|iPad|iPod|Mobile/i.test(ua)?'mobile':/Windows|Macintosh|Linux|CrOS/i.test(ua)?'computer':'unknown'};
+const DEVICE_NAMES={xbox:'Xbox',playstation:'PlayStation',mobile:'celular ou tablet',computer:'computador ou notebook',unknown:'não identificado'};
+let device=detectedDevice(),knownSmall=device==='xbox'||device==='playstation';
+const AUTO_LITE=(device==='xbox'||device==='playstation')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4||!!(navigator.connection&&navigator.connection.saveData);
 window.__LITE=AUTO_LITE||!!settings.lite;
 if(window.__LITE)document.documentElement.classList.add('lite');
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('tab-hidden',document.hidden));
 const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
  {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'tnf',icon:'',label:'Talvez Não Funcionando'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror · Conteúdo Intenso'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
-const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser',cloud:'Cloud via Proxy EE',voya:'Voya',honeycomb:'Honeycomb UBG',playthorn:'PlayThorn · GameMonetize',eagle:'Eagle (SVG)',ugs:'UGS SingleFiles'};
+const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser',local:'Jogos locais',voya:'Voya',honeycomb:'Honeycomb UBG',playthorn:'PlayThorn · GameMonetize'};
 function saveSettings(){try{localStorage.setItem('ee_settings_v1',JSON.stringify(settings))}catch(e){}}
 function toast(msg,type='info'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},3600)}
 window.UI={toast,showPopupBlockedPrompt(opts){const m=$('#popup-modal');m.hidden=false;$('#popup-open-btn').onclick=()=>{m.hidden=true;GameLauncher.launchRawOption(opts)}}};
@@ -25,7 +28,7 @@ function applySettings(){
  document.documentElement.style.setProperty('--accent',settings.accent);
  document.documentElement.style.setProperty('--accent-2',settings.accent2);
  SoundFX.configure({enabled:settings.sound,volume:settings.volume});
- BgEngine.configure({mode:settings.bgMode,speed:settings.bgSpeed,density:settings.bgDensity,clickRipples:settings.ripples,customImage:settings.bgImage});
+ BgEngine.configure({mode:window.__LITE?'static':settings.bgMode,speed:settings.bgSpeed,density:settings.bgDensity,clickRipples:!window.__LITE&&settings.ripples,customImage:window.__LITE?'':settings.bgImage});
  CursorEngine.configure({style:settings.cursor,trail:settings.cursorTrail&&!window.__LITE,scale:settings.cursorScale});
  GameLauncher.configure({preferredCdnIdx:settings.cdn,hudEnabled:settings.hud});
  document.body.classList.toggle('compact',settings.density==='compact');
@@ -46,22 +49,26 @@ function filtered(){
  else if(collection==='portais'){list=[]}
  else if(SOURCES[collection]){list=list.filter(g=>g.s.includes(collection))}
  else if(collection!=='todos'){list=list.filter(g=>g.k.includes(collection))}
+ if(knownSmall)list=list.filter(g=>Number.isSafeInteger(g.knownBytes)&&g.knownBytes>0&&g.knownBytes<=1073741824);
  if(query){const q=query.toLowerCase();list=list.filter(g=>g.n.toLowerCase().includes(q)||(g.a||'').toLowerCase().includes(q))}
  const sort=settings.sort;
  if(sort==='az')list.sort((a,b)=>a.n.localeCompare(b.n)); else if(sort==='za')list.sort((a,b)=>b.n.localeCompare(a.n));
  else if(sort==='source')list.sort((a,b)=>(a.s[0]||'').localeCompare(b.s[0]||'')); else list.sort((a,b)=>b.p-a.p);
  return list;
 }
+function makeCover(name){
+ const title=String(name||'Jogo').trim().slice(0,48);
+ const initials=title.split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ const safe=esc(title),letters=esc(initials);
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225" viewBox="0 0 400 225"><rect width="400" height="225" fill="#111820"/><path d="M0 180L150 60l90 75 80-65 80 58v97H0Z" fill="#263742"/><circle cx="200" cy="91" r="52" fill="#edf5f5"/><text x="200" y="107" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="44" fill="#15212a">${letters}</text><text x="200" y="190" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="16" fill="#fff">${safe}</text></svg>`);
+}
 function coverHTML(g){
  const urls=GameLauncher.resolveCoverUrls(g).filter(Boolean);
- const first=urls[0]||'';
- if(!first){ // jogos sem capa na fonte: placeholder com a inicial, na paleta do site
-  const ph='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#12161C"/><stop offset="1" stop-color="#191919"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-weight="bold" font-size="96" fill="#EDEFF2">${(g.n||'?').trim().charAt(0).toUpperCase()}</text></svg>`);
-  return `<img loading="lazy" alt="${esc(g.n)}" src="${ph}">`;
- }
- return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${esc(first)}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
+ if(!urls.length)return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${makeCover(g.n)}">`;
+ return `<img loading="lazy" decoding="async" alt="${esc(g.n)}" src="${esc(urls[0])}" data-fallbacks='${esc(JSON.stringify(urls.slice(1)))}' onerror="imgFallback(this)">`;
 }
-window.imgFallback=function(img){const f=JSON.parse(img.dataset.fallbacks||'[]');if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="225"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#191919"/><stop offset="1" stop-color="#E8E8E8"/></linearGradient></defs><rect width="400" height="225" fill="url(#g)"/><text x="200" y="120" text-anchor="middle" font-family="Arial" font-size="42" fill="white">🎮</text></svg>`)}}
+window.imgFallback=function(img){let f=[];try{f=JSON.parse(img.dataset.fallbacks||'[]')}catch(e){}if(f.length){img.src=f.shift();img.dataset.fallbacks=JSON.stringify(f)}else{img.onerror=null;img.src=makeCover(img.alt)}};
+function updateDevice(){const selected=$('#device-select').value;device=selected==='auto'?detectedDevice():selected;$('#device-status').textContent='Dispositivo: '+DEVICE_NAMES[device]+(selected==='auto'?' (detecção aproximada)':' (selecionado)')+'. '+(knownSmall?'Exibindo apenas arquivos locais de tamanho conhecido.':'Compatibilidade e tamanho dos jogos externos: não verificados.');}
 function render(){
  const isPortals=collection==='portais';
  $('#portals-view').hidden=!isPortals; $('#games-view').hidden=isPortals;
@@ -71,17 +78,17 @@ function render(){
  const slice=list.slice(0,shown);
  $('#games-grid').innerHTML=(collection==='terror'?'<div class="intense-banner">⚠ <strong>Conteúdo Intenso:</strong> jogos de terror podem ter sustos, violência e temas pesados. Não recomendado para crianças pequenas.</div>':'')+slice.map((g,i)=>`<article class="game-card" style="--i:${i%24}" data-id="${g.id}" tabindex="0">
    <div class="card-cover">${coverHTML(g)}<span class="source-badge">${esc(SOURCES[g.s[0]]||g.s[0])}</span><button class="fav-btn ${ProfileStore.isFavorite(g.id)?'active':''}" data-fav="${g.id}" title="Favoritar" aria-label="Favoritar ${esc(g.n)}">♥</button></div>
-   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${[g.x?'⚠ pode não funcionar':'',(g.k||[]).includes('terror')?'⚠ conteúdo intenso':''].filter(Boolean).join(' · ')}</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
+   <div class="card-body"><h3>${esc(g.n)}</h3><p>${esc(g.d||'Jogue agora direto no navegador, sem instalar nada.')}</p><div class="card-meta"><span>${[g.x?'⚠ pode não funcionar':'',(g.k||[]).includes('terror')?'⚠ conteúdo intenso':'',g.knownBytes?'Arquivo local: '+Math.ceil(g.knownBytes/1024)+' KB; requer '+g.inputRequired:'Compatibilidade e memória não verificadas'].filter(Boolean).join(' · ')}</span><button class="open-btn" data-open="${g.id}">Abrir</button></div></div></article>`).join('')||'<div class="empty">Nenhum jogo encontrado. Favorite jogos clicando no coração.</div>';
  $('#load-more-wrap').hidden=shown>=list.length;
  attachTilt();
 }
 function renderPortals(){
  if(!mirrors)return;
- $('#portals-grid').innerHTML=mirrors.portals.map(p=>`<article class="portal-card" style="--portal:${p.color}"><h3>${esc(p.name)}</h3><span class="badge">${esc(p.badge)}</span><p>${esc(p.description)}</p><small>Crédito: ${esc(p.credit)}</small><div class="portal-actions"><button class="btn primary" data-portal="${p.id}">▶ Abrir em about:blank</button><select data-portal-mirror="${p.id}">${p.mirrors.map((m,i)=>`<option value="${i}">${esc(m.label)}</option>`).join('')}</select></div></article>`).join('');
+ $('#portals-grid').innerHTML=mirrors.portals.map(p=>`<article class="portal-card" style="--portal:${p.color}"><img class="portal-cover" src="${p.id==='portal-mantle'?'assets/img/mantle-cover.svg':makeCover(p.name)}" alt="${esc(p.name)}" loading="lazy" onerror="imgFallback(this)" data-fallbacks="[]"><h3>${esc(p.name)}</h3><span class="badge">${esc(p.badge)}</span><p>${esc(p.description)}</p><small>Crédito: ${esc(p.credit)}</small><div class="portal-actions"><button class="btn primary" data-portal="${p.id}">▶ Abrir em about:blank</button><select data-portal-mirror="${p.id}">${p.mirrors.map((m,i)=>`<option value="${i}">${esc(m.label)}</option>`).join('')}</select></div></article>`).join('');
 }
 function attachTilt(){if(!settings.tilt||window.__LITE)return;$$('.game-card').forEach(c=>{c.onmousemove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(700px) rotateY(${(e.clientX-r.left)/r.width*6-3}deg) rotateX(${3-(e.clientY-r.top)/r.height*6}deg)`};c.onmouseleave=()=>c.style.transform=''})}
 function renderHero(){
- const f=games.filter(g=>g.f===1&&!g.x).sort((a,b)=>b.p-a.p).slice(0,8);
+ const f=games.filter(g=>!g.x&&(knownSmall?Number.isSafeInteger(g.knownBytes)&&g.knownBytes>0&&g.knownBytes<=1073741824:g.f===1)).sort((a,b)=>b.p-a.p).slice(0,8);
  $('#hero-track').innerHTML=f.map(g=>`<div class="hero-slide" data-hero="${g.id}" tabindex="0" role="button" aria-label="${esc(g.n)}">${coverHTML(g)}<div><h3>${esc(g.n)}</h3><p>${esc(g.d||'')}</p><span class="hero-open">Abrir</span></div></div>`).join('');
 }
 function renderNav(){
@@ -290,7 +297,11 @@ async function init(){
  // Chat global preguiçoso: relays só conectam ao abrir o chat ou após 6s ocioso
  window.__lazySocial=()=>{ if(window.__socialReady)return; window.__socialReady=true; try{SocialHub.init()}catch(e){} };
  if(!window.__LITE){ if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000); }
- applySettings(); renderNav(); renderHero(); render(); renderProfile(); renderCredits();
+ $('#known-small').checked=knownSmall;
+ applySettings(); updateDevice(); renderNav(); renderHero(); render(); renderProfile(); renderCredits();
+ $('#device-select').addEventListener('change',updateDevice);
+ $('#known-small').addEventListener('change',e=>{knownSmall=e.target.checked;shown=30;updateDevice();renderHero();render()});
+ $('#reduce-load').addEventListener('click',()=>{settings.lite=true;settings.bgMode='static';settings.cursorTrail=false;settings.tilt=false;window.__LITE=true;document.documentElement.classList.add('lite');applySettings();render();toast('Modo leve ativado para o site; jogos externos não são modificados.')});
  // cdn select options
  $('#set-cdn').innerHTML=GameLauncher.getCdnProviders().map(p=>`<option value="${p.idx}">${p.host}</option>`).join(''); $('#set-cdn').value=settings.cdn;
  $('#set-cloak').innerHTML=Object.entries(CloakManager.PRESETS).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')+`<option value="custom">Personalizado</option>`;
@@ -341,7 +352,7 @@ function bind(){
  $('#sort-select').addEventListener('change',e=>{settings.sort=e.target.value;saveSettings();render()});
  $('#load-more').onclick=()=>{shown+=30;render()};
  $('#study-btn').onclick=()=>{setSidebar(false);const d=$('#menu-dropdown'); if(d)d.hidden=true; if(window.__toStudy)window.__toStudy();};
- $('#roulette-btn').onclick=()=>{const pool=filtered().length?filtered():games;let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
+ $('#roulette-btn').onclick=()=>{const pool=filtered();if(!pool.length){toast('Nenhum jogo disponível nesta seleção.','warn');return}let i=0;const iv=setInterval(()=>{SoundFX.rouletteTick();const g=pool[Math.floor(Math.random()*pool.length)];$('#collection-title').textContent=''+g.n;if(++i>14){clearInterval(iv);openGame(g)}},70)};
  $('#random-hero').onclick=()=>$('#roulette-btn').click();
  $('#search-input').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';query='';render()}});
  document.addEventListener('keydown',e=>{if((e.ctrlKey&&e.key.toLowerCase()==='k')||e.key==='/'){if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search-input').focus()}}});
