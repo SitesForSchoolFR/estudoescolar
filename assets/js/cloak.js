@@ -124,13 +124,13 @@
     if (cfg.preset === 'custom') {
       return {
         title: cfg.customTitle.trim() || PRESETS.estudoescolar.title,
-        icon: cfg.customIcon.trim() || new URL('favicon.svg', global.location.href).href
+        icon: cfg.customIcon.trim() || new URL('favicon.svg', global.document.baseURI).href
       };
     }
     const p = PRESETS[cfg.preset] || PRESETS.estudoescolar;
     const iconHref = p.icon.startsWith('data:') || p.icon.startsWith('http')
       ? p.icon
-      : new URL(p.icon, global.location.href).href;
+      : new URL(p.icon, global.document.baseURI).href;
     return { title: p.title, icon: iconHref };
   }
 

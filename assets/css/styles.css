@@ -479,3 +479,10 @@ body.focus-mode .sidebar{display:block!important}
 @media(max-width:900px){.topbar{height:auto;min-height:64px;padding:10px 14px;gap:10px}.search-wrap{order:0;flex:1 1 160px}.layout{padding:20px 14px 36px}.logo small{display:none}}
 @media(max-width:560px){.topbar{gap:8px}.logo strong{font-size:.72rem}.sidebar-toggle{width:38px;height:38px;flex-basis:38px}.search-wrap{order:3;flex-basis:100%;max-width:none}.search-wrap input{padding:9px 12px}.top-actions{margin-left:auto}.hero-slide{min-width:190px;max-width:190px}.toolbar{gap:8px}.section-head{gap:8px}#games-grid,body.compact #games-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-body{padding:10px}.card-body p{font-size:.72rem}.source-badge{font-size:.6rem}.card-meta{flex-wrap:wrap}.open-btn{min-height:38px}}
 @media(prefers-reduced-motion:reduce){.sidebar,.sidebar-toggle span,.sidebar-backdrop{transition:none!important}}
+
+/* Exportação do catálogo principal */
+.portable-section{margin:26px 0;padding:20px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface)}
+.portable-section h4{margin:0 0 10px}.portable-section h4:not(:first-child){margin-top:22px}
+.portable-section label{display:block;margin:12px 0 6px;font-weight:700;font-size:.82rem;color:var(--text)}
+.portable-section textarea{display:block;width:100%;min-height:140px;resize:vertical;border:1px solid var(--border-strong);border-radius:8px;padding:12px;background:var(--bg2);color:var(--text);font:12px/1.5 ui-monospace,monospace}
+.portable-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}

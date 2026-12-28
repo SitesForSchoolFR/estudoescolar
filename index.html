@@ -210,6 +210,18 @@
   EE.init({ container: '#ee-games', theme: 'dark' });
 &lt;/script&gt;</pre>
     <button class="btn" id="copy-embed" type="button">Copiar código</button>
+    <section class="portable-section" aria-labelledby="portable-title">
+      <h4 id="portable-title">Código HTML do site</h4>
+      <p class="legal">Gere um arquivo HTML com a página inicial, visual, scripts e catálogo principal incorporados. Jogos, capas, chat, Cloud Gaming e proxy ainda dependem dos serviços externos e da internet; a compatibilidade pode variar conforme a hospedagem.</p>
+      <label for="portable-code">Código completo da página principal</label>
+      <textarea id="portable-code" rows="7" readonly spellcheck="false" placeholder="Clique em Gerar HTML para carregar o código."></textarea>
+      <div class="portable-actions"><button class="btn" id="portable-generate" type="button">Gerar HTML</button><button class="btn" id="portable-copy" type="button">Copiar HTML</button><button class="btn" id="portable-download" type="button">Baixar HTML</button></div>
+      <p class="legal" id="portable-status" role="status" aria-live="polite"></p>
+      <h4>Incorporar o site publicado</h4>
+      <p class="legal">Para o Google Sites, tente Inserir → Incorporar → URL. Se o editor aceitar HTML, use o iframe abaixo. Alguns editores ou navegadores podem restringir pop-ups, armazenamento e conteúdo incorporado.</p>
+      <pre class="embed-code" id="portable-embed">&lt;iframe src="https://sitesforschoolfr.github.io/estudoescolar/" title="Estudo Escolar" width="100%" height="800" style="border:0" allow="fullscreen; gamepad; autoplay" allowfullscreen&gt;&lt;/iframe&gt;</pre>
+      <button class="btn" id="copy-portable-embed" type="button">Copiar iframe</button>
+    </section>
     <p class="legal">
       É detentor de direitos sobre algum conteúdo e quer a remoção? Abra uma solicitação em
       <a href="https://github.com/SitesForSchoolFR/estudoescolar/issues" target="_blank" rel="noopener">github.com/SitesForSchoolFR/estudoescolar/issues</a>
@@ -360,6 +372,7 @@
 <script src="assets/js/launcher.js"></script>
 <script src="assets/js/social.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/portable.js"></script>
 <script>
 document.getElementById('copy-embed').addEventListener('click', function () {
   var code = document.getElementById('embed-code').innerText;
