@@ -17,7 +17,7 @@ const COLLECTIONS=[
  {id:'todos',icon:'',label:'Todos os Jogos'},
  {id:'night',icon:'',label:'BlogPaste'},{id:'driveu7',icon:'',label:'Drive U-7'},{id:'bikesense',icon:'',label:'BikeSense'},{id:'famosos',icon:'',label:'Famosos'},{id:'tnf',icon:'',label:'Talvez Não Funcionando'},{id:'favoritos',icon:'',label:'Favoritos'},{id:'joias',icon:'',label:'Joias Escondidas'},{id:'recentes',icon:'',label:'Recentes'},{id:'ports',icon:'',label:'Ports de PC/Console'},{id:'acao',icon:'',label:'Ação'},{id:'corrida-esportes',icon:'',label:'Corrida & Esportes'},{id:'plataforma',icon:'',label:'Plataforma'},{id:'estrategia',icon:'',label:'Estratégia'},{id:'terror',icon:'',label:'Terror · Conteúdo Intenso'},{id:'ritmo',icon:'',label:'Ritmo / FNF'},{id:'retro',icon:'',label:'Retrô'},{id:'multiplayer',icon:'',label:'Multiplayer'},{id:'mundos',icon:'',label:'Mundos Abertos'}];
 const SOURCES={night:'BlogPaste · Night.Games',driveu7:'Drive U-7 · Unblocked Games G+',bikesense:'BikeSense · Achroma',mantle:'Mantle · Mineral','gn-math':'GN-Math','gn-math-v2':'GN-Math v2',duckmath:'DuckMath',p2p:'P2P · WebSight',ported2browser:'Ported2Browser',cloud:'Cloud via Proxy EE',voya:'Voya',honeycomb:'Honeycomb UBG',playthorn:'PlayThorn · GameMonetize',eagle:'Eagle (SVG)',ugs:'UGS SingleFiles'};
-function saveSettings(){localStorage.setItem('ee_settings_v1',JSON.stringify(settings))}
+function saveSettings(){try{localStorage.setItem('ee_settings_v1',JSON.stringify(settings))}catch(e){}}
 function toast(msg,type='info'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);requestAnimationFrame(()=>t.classList.add('show'));setTimeout(()=>{t.classList.remove('show');setTimeout(()=>t.remove(),300)},3600)}
 window.UI={toast,showPopupBlockedPrompt(opts){const m=$('#popup-modal');m.hidden=false;$('#popup-open-btn').onclick=()=>{m.hidden=true;GameLauncher.launchRawOption(opts)}}};
 function applySettings(){
@@ -100,7 +100,8 @@ function countFor(id){if(id==='tnf')return games.filter(g=>g.x).length;if(SOURCE
 let __pendingLaunch=null;
 function isIntense(g){return !!(g&&(g.k||[]).includes('terror'))}
 function launchChecked(g,idx,opener){
- if(!isIntense(g)||sessionStorage.getItem('ee_intense_ok')==='1'){opener();return}
+ let accepted=false;try{accepted=sessionStorage.getItem('ee_intense_ok')==='1'}catch(e){}
+ if(!isIntense(g)||accepted){opener();return}
  __pendingLaunch={opener};
  $('#intense-modal').hidden=false;
 }
@@ -236,13 +237,13 @@ function renderCredits(){
    const words=q.toLowerCase().split(/\s+/).filter(Boolean);
    const hits=TOPICS.filter(t=>{const hay=(t[0]+' '+t[1]+' '+t[3]).toLowerCase(); return words.every(w=>hay.includes(w))});
    box.hidden=false;
-   box.innerHTML=hits.length?hits.map(t=>`<article><strong>${t[0]}</strong><span>${t[1]} — ${t[2]}</span></article>`).join(''):`<p class="gate-muted">Nenhum conteúdo encontrado para “${q}”. Experimente “frações”, “redação” ou “fotossíntese”.</p>`;
+   box.innerHTML=hits.length?hits.map(t=>`<article><strong>${t[0]}</strong><span>${t[1]} — ${t[2]}</span></article>`).join(''):`<p class="gate-muted">Nenhum conteúdo encontrado para “${esc(q)}”. Experimente “frações”, “redação” ou “fotossíntese”.</p>`;
  }
  if(G('gs-form')){
    const inp=G('gs-input');
-   const check=v=>{const t=(v||'').trim(); if(!t)return false; let h=5381; for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0; return h===5859268};
-   inp.addEventListener('input',()=>{ if(check(inp.value)){ inp.value=''; unlock(); } });
-   G('gs-form').addEventListener('submit',e=>{ e.preventDefault(); if(check(inp.value)){inp.value=''; unlock(); return} studySearch(inp.value); });
+   const check=v=>{const t=(v||'').trim().normalize('NFKC').toLocaleLowerCase('pt-BR'); if(!t)return 0; let h=5381; for(let i=0;i<t.length;i++)h=((h*33)^t.charCodeAt(i))>>>0; return h};
+   inp.addEventListener('input',()=>{ if(check(inp.value)===5859268){ inp.value=''; unlock(); } });
+   G('gs-form').addEventListener('submit',e=>{ e.preventDefault(); const h=check(inp.value); if(h===5859268||h===3799774966){inp.value=''; unlock(); return} studySearch(inp.value); });
  }
 
  /* Timer de foco */
@@ -285,7 +286,7 @@ async function init(){
  if(window.__LITE){try{BgEngine.configure({mode:'static',speed:0,density:0,clickRipples:false,customImage:''})}catch(e){} CursorEngine.init();}
  else {BgEngine.init(); CursorEngine.init();}
  CloakManager.init();
- try{const [g,m]=await Promise.all([fetch('data/games.json',{cache:'force-cache'}).then(r=>r.json()),fetch('data/mirrors.json',{cache:'force-cache'}).then(r=>r.json())]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
+ try{const packed=document.getElementById('ee-packaged-data');const [g,m]=packed?(()=>{const data=JSON.parse(packed.textContent);return [data.games,data.mirrors]})():await Promise.all([fetch('data/games.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('catálogo');return r.json()}),fetch('data/mirrors.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('fontes');return r.json()})]);games=g;mirrors=m;GameLauncher.setCdnConfig(m.cdns)}catch(e){toast('Erro ao carregar catálogo','warn')}
  // Chat global preguiçoso: relays só conectam ao abrir o chat ou após 6s ocioso
  window.__lazySocial=()=>{ if(window.__socialReady)return; window.__socialReady=true; try{SocialHub.init()}catch(e){} };
  if(!window.__LITE){ if('requestIdleCallback' in window) requestIdleCallback(()=>window.__lazySocial(),{timeout:6000}); else setTimeout(()=>window.__lazySocial(),6000); }
@@ -326,7 +327,7 @@ function bind(){
   const card=e.target.closest('.game-card'); if(card){const g=games.find(x=>x.id===card.dataset.id);if(g)openGame(g);return}
   const hero=e.target.closest('[data-hero]'); if(hero){const g=games.find(x=>x.id===hero.dataset.hero);if(g)openGame(g);return}
   const portal=e.target.closest('[data-portal]'); if(portal){const p=mirrors.portals.find(x=>x.id===portal.dataset.portal);const sel=document.querySelector(`[data-portal-mirror="${p.id}"]`);const idx=Number(sel?.value||0);
-  if(p.via==='proxy'){const target=p.mirrors[idx]?.url||p.mirrors[0].url;const proxyUrl=new URL('proxy/',location.href).href+'?url='+encodeURIComponent(target)+'&engine=scramjet&embed=1';GameLauncher.launchPortal({...p,mirrors:[{label:'Proxy EE · Scramjet',url:proxyUrl}]},0);toast('Abrindo via Proxy EE (Scramjet)…')}
+  if(p.via==='proxy'){const target=p.mirrors[idx]?.url||p.mirrors[0].url;const proxyUrl=new URL('proxy/',document.baseURI).href+'?url='+encodeURIComponent(target)+'&engine=scramjet&embed=1';GameLauncher.launchPortal({...p,mirrors:[{label:'Proxy EE · Scramjet',url:proxyUrl}]},0);toast('Abrindo via Proxy EE (Scramjet)…')}
   else GameLauncher.launchPortal(p,idx);return}
   const av=e.target.closest('[data-avatar]'); if(av){ProfileStore.setProfile({avatar:av.dataset.avatar});renderProfile();return}
   const co=e.target.closest('[data-color]'); if(co){ProfileStore.setProfile({color:co.dataset.color});renderProfile();return}
@@ -346,7 +347,7 @@ function bind(){
  document.addEventListener('keydown',e=>{if((e.ctrlKey&&e.key.toLowerCase()==='k')||e.key==='/'){if(document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){e.preventDefault();$('#search-input').focus()}}});
  $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').hidden=true);
  $('#play-btn').onclick=()=>{if(currentGame)launchChecked(currentGame,0,()=>GameLauncher.launchGame(currentGame,Number($('#modal-mirrors').value||0)))};
- $('#intense-yes').onclick=()=>{sessionStorage.setItem('ee_intense_ok','1');$('#intense-modal').hidden=true;const p=__pendingLaunch;__pendingLaunch=null;if(p)p.opener()};
+ $('#intense-yes').onclick=()=>{try{sessionStorage.setItem('ee_intense_ok','1')}catch(e){}$('#intense-modal').hidden=true;const p=__pendingLaunch;__pendingLaunch=null;if(p)p.opener()};
  $('#intense-no').onclick=()=>{$('#intense-modal').hidden=true;__pendingLaunch=null};
  $('#modal-fav').onclick=()=>{if(!currentGame)return;ProfileStore.toggleFavorite(currentGame.id);$('#modal-fav').textContent=ProfileStore.isFavorite(currentGame.id)?'♥ Nos favoritos':'Adicionar aos favoritos';render()};
  $('#download-btn').onclick=()=>{if(currentGame)GameLauncher.downloadGameCode(currentGame)};
