@@ -151,7 +151,6 @@
       <button class="text-btn" id="studio-btn">Personalizar</button>
       <button class="text-btn" id="credits-btn">Créditos</button>
       <button class="text-btn" id="profile-btn">Meu perfil</button>
-      <a class="text-btn" href="games.html" role="menuitem">Cloud Gaming</a>
       <a class="text-btn" href="proxy/" role="menuitem">Material externo</a>
     </div>
   </div>
@@ -170,6 +169,16 @@
       <p>Milhares de jogos de DuckMath, GN-Math, GN-Math v2, P2P, Ported2Browser, Mantle, Night.Games, Drive U-7 e BikeSense (Achroma) — todos abrindo em <strong>about:blank</strong>.</p>
       <button class="btn" id="random-hero">Jogo aleatório</button>
       <div id="hero-track"></div>
+    </section>
+
+    <section class="device-panel" aria-labelledby="device-title">
+      <h2 id="device-title">Dispositivo e jogos leves</h2>
+      <div class="device-controls"><label for="device-select">Dispositivo (detecção aproximada)</label>
+      <select id="device-select"><option value="auto">Automático</option><option value="xbox">Xbox</option><option value="playstation">PlayStation</option><option value="mobile">Celular / tablet</option><option value="computer">Computador / notebook</option><option value="unknown">Outro / não sei</option></select>
+      <label><input type="checkbox" id="known-small"> Apenas arquivos locais conhecidos menores que 1 GB</label>
+      <button class="btn" type="button" id="reduce-load">Ativar modo leve do site</button></div>
+      <p id="device-status" role="status"></p>
+      <p>O filtro usa o tamanho do arquivo, não a memória RAM. Jogos externos não informam uso de memória ou compatibilidade; não é possível garantir limite de 1 GB, impedir travamentos ou reduzir texturas de jogos externos. Controle de console pode exigir teclado ou mouse.</p>
     </section>
 
     <section id="games-view">
@@ -212,7 +221,7 @@
     <button class="btn" id="copy-embed" type="button">Copiar código</button>
     <section class="portable-section" aria-labelledby="portable-title">
       <h4 id="portable-title">Código HTML do site</h4>
-      <p class="legal">Gere um arquivo HTML com a página inicial, visual, scripts e catálogo principal incorporados. Jogos, capas, chat, Cloud Gaming e proxy ainda dependem dos serviços externos e da internet; a compatibilidade pode variar conforme a hospedagem.</p>
+      <p class="legal">Gere um arquivo HTML com a página inicial, visual, scripts e catálogo principal incorporados. Jogos, capas, chat e proxy ainda dependem dos serviços externos e da internet; a compatibilidade pode variar conforme a hospedagem.</p>
       <label for="portable-code">Código completo da página principal</label>
       <textarea id="portable-code" rows="7" readonly spellcheck="false" placeholder="Clique em Gerar HTML para carregar o código."></textarea>
       <div class="portable-actions"><button class="btn" id="portable-generate" type="button">Gerar HTML</button><button class="btn" id="portable-copy" type="button">Copiar HTML</button><button class="btn" id="portable-download" type="button">Baixar HTML</button></div>

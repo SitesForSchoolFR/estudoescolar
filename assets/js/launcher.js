@@ -125,7 +125,8 @@
   }
 
   function buildGameCandidates(game) {
-    const all = [...expandUrlCandidates(game.u, game.m || 'html')];
+    const url = game.id && game.id.startsWith('ee-local-') ? new URL(game.u, global.document.baseURI).href : game.u;
+    const all = [...expandUrlCandidates(url, game.m || 'html')];
     if (Array.isArray(game.au)) {
       for (const alt of game.au) {
         const altMode = (alt.startsWith('{DM1}/') || alt.startsWith('{DM2}/') || game.m === 'iframe') ? 'iframe' : 'html';
@@ -225,7 +226,6 @@
   #hud.collapsed .hud-body{display:none}
   #hud.faded{opacity:.22}
   #hud:hover{opacity:1}
-  .hfake{display:inline-flex;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.24);color:#f5f5f7;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:600;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}
   .hud-body{display:flex;align-items:center;gap:5px}
   .hbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:#e2e8f0;border-radius:999px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s}
   .hbtn:hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.5)}
@@ -253,7 +253,7 @@
   #kb-hint{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);width:min(90vw,460px);text-align:center;background:rgba(5,6,9,.95);border:1px solid #777;color:#fff;padding:10px 12px;border-radius:10px;font-size:12px;z-index:41;display:none}
   #hud-mobile.on{background:#F5F5F7;color:#111;border-color:#fff}
   body.mobile .spin{animation:none!important}
-  @media (max-width:600px){#hud{max-width:calc(100vw - 20px);flex-wrap:wrap;border-radius:15px} .hud-body{flex-wrap:wrap;justify-content:flex-end} .hfake{display:none} #touch-actions{grid-template-columns:repeat(3,42px)} #touch-keys{grid-template-columns:repeat(3,42px)}}
+  @media (max-width:600px){#hud{max-width:calc(100vw - 20px);flex-wrap:wrap;border-radius:15px} .hud-body{flex-wrap:wrap;justify-content:flex-end} #touch-actions{grid-template-columns:repeat(3,42px)} #touch-keys{grid-template-columns:repeat(3,42px)}}
   @media (max-height:450px){#touch-keys{grid-template-rows:repeat(2,42px)} #touch-actions{grid-auto-rows:42px}.kb{min-height:40px}}
   button:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
@@ -278,7 +278,6 @@
   <div id="hud">
     <button class="hbtn" id="hud-toggle" title="Minimizar/Expandir barra">☰</button>
     <div class="hud-body">
-      <span class="hfake" id="fake-url" title="Endereço de disfarce exibido nesta aba">🔒 win10bet.windows/core</span>
       <select class="hsel" id="mirror-sel" title="Trocar servidor/CDN"></select>
       <button class="hbtn" id="hud-reload" title="Recarregar jogo">↻</button>
       <button class="hbtn" id="hud-fs" title="Tela cheia">⛶ Tela Cheia</button>
@@ -323,11 +322,6 @@
   gtitle.textContent = CFG.gameName;
   if (!CFG.showHud) hud.style.display = 'none';
 
-  // DISGUISE: never display the real host/URL anywhere in this tab.
-  // Servers get generic names and the HUD shows a fake, non-existent address.
-  let _h = 0; for (const ch of CFG.gameName) _h = ((_h * 31) + ch.charCodeAt(0)) >>> 0;
-  const fakeEl = document.getElementById('fake-url');
-  if (fakeEl) fakeEl.textContent = '🔒 win10bet.windows/core/aula-' + (_h % 9000 + 1000);
   const serverName = (idx) => 'Servidor ' + (idx + 1);
 
   CFG.candidates.forEach((c, idx) => {
